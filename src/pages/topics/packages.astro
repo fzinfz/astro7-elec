@@ -1,0 +1,314 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const PACKAGES = [
+  {
+    id: 'to220',
+    name: 'TO-220 / TO-220F',
+    type: '直插功率封装 (THT)',
+    pins: '常见 3 脚（也有 5 脚稳压/功放）',
+    pinoutMos: '正面看从左到右：1:G (栅极) · 2:D (漏极，通背板) · 3:S (源极)',
+    pinoutBjt: '1:B (基极) · 2:C (集电极，通背板) · 3:E (发射极)',
+    powerDissipation: '裸背板加散热器可达 50W–150W；全塑封 TO-220F 约 20W–35W',
+    rthJc: '0.5–1.5 °C/W (金属背板) / 3.0–4.5 °C/W (全塑封)',
+    pitch: '2.54 mm',
+    repairTip: '金属背板通常与中间引脚（D 或 C）导通！安装到公共散热片时务必加云母片/导热硅胶垫与绝缘粒，防止高压短路；TO-220F 全塑封自带绝缘但导热较差。',
+    svgType: 'to220',
+  },
+  {
+    id: 'to263',
+    name: 'TO-263 (D²PAK / DDPAK)',
+    type: '贴片大功率封装 (SMD)',
+    pins: '2 脚+大背焊盘（剪去中间脚）或 3/5/7 脚',
+    pinoutMos: '正面看引脚朝下：1:G (左) · 2/TAB:D (中脚剪断，背焊盘为D) · 3:S (右)',
+    pinoutBjt: '与 TO-220 贴片化对应，背焊盘与 2 脚相通',
+    powerDissipation: 'PCB 敷铜散热通常 2W–5W（无额外铝基板）；高脉冲电流能力极强',
+    rthJc: '0.5–1.2 °C/W（壳到结极低，依赖 PCB 铜箔散热）',
+    pitch: '2.54 mm（3脚型）',
+    repairTip: '本质是“贴片版 TO-220”。维修应急时，若手头只有 TO-220 管，可将引脚折弯贴焊并修剪背板代替（注意空间与寄生电感）。拆焊时背盘吸热极大，需大风嘴热风枪 + 底部预热 + 大刀头烙铁辅助。',
+    svgType: 'to263',
+  },
+  {
+    id: 'to252',
+    name: 'TO-252 (DPAK)',
+    type: '贴片中小功率封装 (SMD)',
+    pins: '2 脚+背焊盘（中间脚悬空/剪短）',
+    pinoutMos: '正面看引脚朝下：1:G (左) · 2/TAB:D (背焊盘) · 3:S (右)',
+    pinoutBjt: '典型 LDO（如 78M05 / AMS1117 有时用 SOT-223）：1:IN · 2/TAB:GND/OUT · 3:OUT',
+    powerDissipation: 'PCB 常规敷铜约 1W–2.5W',
+    rthJc: '1.5–3.5 °C/W',
+    pitch: '2.28 mm',
+    repairTip: '比 TO-263 小一号，常见于主板 DC-DC 同步整流 MOS、显卡供电、电动车控制器辅助电源。DPAK 与 D²PAK 引脚定义相同但尺寸和耐流不同，不可盲目降规格互换。',
+    svgType: 'to252',
+  },
+  {
+    id: 'dip',
+    name: 'DIP (Dual In-line Package)',
+    type: '双列直插 IC 封装 (THT)',
+    pins: 'DIP-4（光耦）/ DIP-8（555/TL072/3842）/ DIP-14 / DIP-16',
+    pinoutMos: '缺口/圆点朝左或朝上，逆时针数脚：左下为 1 脚，右下为 N/2 脚，右上为 N/2+1，左上为 N 脚',
+    pinoutBjt: '通用标准集成电路封装，常用 2.54mm 排针插座',
+    powerDissipation: '通常 < 1W（电源芯片如 DIP-8 内部MOS型如 TNY268 会把几脚连到一起做散热）',
+    rthJc: '约 40–100 °C/W (自然风冷)',
+    pitch: '2.54 mm，行距 7.62 mm (窄体 300mil) 或 15.24 mm (宽体 600mil)',
+    repairTip: '维修时强烈建议焊上 IC 座方便更换测试（注意开关电源高频/大电流芯片如 ICE2A265、VIPer22A 不建议用劣质插座，以免接触不良炸机）。拆焊多脚 DIP 建议先用吸锡器/吸锡带清空每个焊盘再拔，切忌硬撬断过孔。',
+    svgType: 'dip',
+  },
+  {
+    id: 'sop8',
+    name: 'SOP-8 / SOIC-8',
+    type: '贴片小外形 IC 封装 (SMD)',
+    pins: '8 脚（也有带底部散热焊盘的 eSOP-8 / HSOP-8）',
+    pinoutMos: '有斜边或圆点一侧为 1 脚，逆时针 1→8；注意 SO-8 封装也常用于双MOS或大电流单MOS（1-3源极，4栅极，5-8漏极）',
+    pinoutBjt: '常见 358 运放、24C02 存储器、3843/OB2263 电源芯片',
+    powerDissipation: '普通 SOP-8 约 0.5W；带底部散热焊盘 eSOP-8 可达 1.5W–2.5W',
+    rthJc: '普通约 110 °C/W；eSOP-8 约 35 °C/W',
+    pitch: '1.27 mm',
+    repairTip: '若芯片底部有散热焊盘（Exposed Pad），普通热风枪需充分加热至底部锡膏完全融化才能取下，否则极易连根扯断焊盘！',
+    svgType: 'sop8',
+  },
+  {
+    id: 'sot23',
+    name: 'SOT-23 / SOT-23-3 / SOT-23-6',
+    type: '微型贴片三极管/IC 封装',
+    pins: '3 脚 / 5 脚 / 6 脚',
+    pinoutMos: 'SOT-23-3（三极管/小MOS）：正面看下2脚上1脚，通常左下1(B/G)、右下2(E/S)、正上3(C/D)',
+    pinoutBjt: 'SOT-23-6 常用于小功率反激电源 PWM 芯片（如 OB2263 / SG6848）',
+    powerDissipation: '0.2W–0.35W',
+    rthJc: '约 250–350 °C/W',
+    pitch: '0.95 mm (3脚) / 0.95 mm (6脚)',
+    repairTip: '丝印通常为 2~3 位缩写代码（如 1AM=MMBT3904，Y1=SS8050，702=2N7002），维修需查丝印反查表确认引脚与极性后再代换。',
+    svgType: 'sot23',
+  },
+];
+---
+
+<TopicLayout slug="packages">
+  <!-- 交互式封装图鉴 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">交互式封装识别与维修要点</h2>
+      <span class="badge badge-cyan">点击切换封装</span>
+    </div>
+
+    <div class="seg-group" id="pkg-tabs" style="margin-bottom: 1.25rem;">
+      {PACKAGES.map((p, idx) => (
+        <button class={`seg-btn ${idx === 0 ? 'active' : ''}`} data-pkg={p.id} type="button">
+          {p.name}
+        </button>
+      ))}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <!-- SVG 外观与引脚示意图 -->
+      <div class="scope-box" style="min-height: 270px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <svg id="pkg-svg" viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pkg-svg-caption" class="mono" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;"></div>
+      </div>
+
+      <!-- 详细参数 -->
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div>
+          <span class="badge badge-emerald" id="pkg-type-badge">—</span>
+          <h3 id="pkg-title" style="margin: 0.45rem 0 0.2rem; font-size: 1.3rem;">—</h3>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <th style="width: 115px;">引脚间距</th>
+                <td class="mono" id="pkg-pitch">—</td>
+              </tr>
+              <tr>
+                <th>引脚定义 (MOS)</th>
+                <td id="pkg-pin-mos" style="font-size: 0.85rem;">—</td>
+              </tr>
+              <tr>
+                <th>典型功耗/热阻</th>
+                <td id="pkg-power" style="font-size: 0.85rem;">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-amber" id="pkg-tip" style="margin-top: 0.25rem;">
+          —
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 功率封装横向对比表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">TO-220 vs TO-263(D²PAK) vs TO-252(DPAK) vs DIP 速查对比</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>封装名称</th>
+            <th>安装方式</th>
+            <th>典型尺寸/脚距</th>
+            <th>散热能力</th>
+            <th>拆焊难度</th>
+            <th>常见器件</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-cyan);">TO-220 / 220F</td>
+            <td>直插 (THT)</td>
+            <td class="mono">10×15mm · 2.54mm</td>
+            <td>强（可锁铝散热片）</td>
+            <td>低（烙铁+吸锡器）</td>
+            <td>7805, LM317, IRF540, MBR20100</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-emerald);">TO-263 (D²PAK)</td>
+            <td>贴片 (SMD)</td>
+            <td class="mono">10×9mm · 2.54mm</td>
+            <td>中强（靠大面积铜箔）</td>
+            <td>较高（大背焊盘吸热）</td>
+            <td>大电流 MOS、车规稳压、肖特基</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-amber);">TO-252 (DPAK)</td>
+            <td>贴片 (SMD)</td>
+            <td class="mono">6.5×6mm · 2.28mm</td>
+            <td>中等（PCB 敷铜）</td>
+            <td>中等（热风枪 350°C）</td>
+            <td>AOD4184, 78M05, 主板供电 MOS</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-violet);">DIP-8 / DIP-16</td>
+            <td>直插 (THT)</td>
+            <td class="mono">2.54mm × 7.62mm</td>
+            <td>弱（IC 专用）</td>
+            <td>中（多脚需吸锡彻底）</td>
+            <td>NE555, UC3842, PC817(DIP-4)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</TopicLayout>
+
+<script define:vars={{ PACKAGES }}>
+  const tabs = document.getElementById('pkg-tabs');
+  const svgEl = document.getElementById('pkg-svg');
+  const captionEl = document.getElementById('pkg-svg-caption');
+  const typeBadge = document.getElementById('pkg-type-badge');
+  const titleEl = document.getElementById('pkg-title');
+  const pitchEl = document.getElementById('pkg-pitch');
+  const pinMosEl = document.getElementById('pkg-pin-mos');
+  const powerEl = document.getElementById('pkg-power');
+  const tipEl = document.getElementById('pkg-tip');
+
+  function renderSvg(type) {
+    if (type === 'to220') {
+      return `
+        <rect x="130" y="25" width="100" height="40" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="180" cy="45" r="11" fill="#090e1a" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="130" y="65" width="100" height="80" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="180" y="108" fill="#f1f5f9" font-size="14" font-family="monospace" text-anchor="middle" font-weight="bold">TO-220</text>
+        <text x="180" y="126" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">金属背板=Pin2(D/C)</text>
+        <rect x="144" y="145" width="8" height="60" fill="#cbd5e1"/>
+        <rect x="176" y="145" width="8" height="60" fill="#cbd5e1"/>
+        <rect x="208" y="145" width="8" height="60" fill="#cbd5e1"/>
+        <text x="148" y="223" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">1(G)</text>
+        <text x="180" y="223" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="middle">2(D)</text>
+        <text x="212" y="223" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">3(S)</text>
+      `;
+    }
+    if (type === 'to263') {
+      return `
+        <rect x="120" y="30" width="120" height="22" rx="3" fill="#94a3b8"/>
+        <rect x="115" y="48" width="130" height="95" rx="4" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+        <text x="180" y="92" fill="#f1f5f9" font-size="14" font-family="monospace" text-anchor="middle" font-weight="bold">TO-263 (D²PAK)</text>
+        <text x="180" y="112" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">背面大焊盘 = Drain (2脚)</text>
+        <rect x="135" y="143" width="12" height="45" fill="#cbd5e1"/>
+        <rect x="174" y="143" width="12" height="14" fill="#64748b"/>
+        <rect x="213" y="143" width="12" height="45" fill="#cbd5e1"/>
+        <text x="141" y="208" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">1(G)</text>
+        <text x="180" y="175" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">剪断(D)</text>
+        <text x="219" y="208" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">3(S)</text>
+      `;
+    }
+    if (type === 'to252') {
+      return `
+        <rect x="135" y="42" width="90" height="18" rx="2" fill="#94a3b8"/>
+        <rect x="128" y="58" width="104" height="76" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+        <text x="180" y="95" fill="#f1f5f9" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">TO-252 (DPAK)</text>
+        <text x="180" y="113" fill="#fbbf24" font-size="10" font-family="monospace" text-anchor="middle">TAB = Drain</text>
+        <rect x="142" y="134" width="10" height="42" fill="#cbd5e1"/>
+        <rect x="175" y="134" width="10" height="12" fill="#64748b"/>
+        <rect x="208" y="134" width="10" height="42" fill="#cbd5e1"/>
+        <text x="147" y="196" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">1(G)</text>
+        <text x="213" y="196" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">3(S)</text>
+      `;
+    }
+    if (type === 'dip') {
+      return `
+        <rect x="95" y="65" width="170" height="100" rx="5" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+        <path d="M 95 100 A 15 15 0 0 1 95 130" fill="#090e1a" stroke="#a78bfa" stroke-width="2"/>
+        <circle cx="115" cy="145" r="6" fill="#38bdf8"/>
+        <text x="180" y="120" fill="#f1f5f9" font-size="14" font-family="monospace" text-anchor="middle" font-weight="bold">DIP-8 俯视图</text>
+        ${[0, 1, 2, 3].map((i) => `
+          <rect x="${112 + i * 40}" y="47" width="14" height="18" fill="#cbd5e1"/>
+          <text x="${119 + i * 40}" y="38" fill="#94a3b8" font-size="12" font-family="monospace" text-anchor="middle">${8 - i}</text>
+          <rect x="${112 + i * 40}" y="165" width="14" height="18" fill="#cbd5e1"/>
+          <text x="${119 + i * 40}" y="202" fill="${i === 0 ? '#38bdf8' : '#94a3b8'}" font-size="12" font-family="monospace" text-anchor="middle">${1 + i}</text>
+        `).join('')}
+      `;
+    }
+    if (type === 'sop8') {
+      return `
+        <rect x="105" y="70" width="150" height="90" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="122" cy="142" r="5" fill="#38bdf8"/>
+        <text x="180" y="118" fill="#f1f5f9" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">SOP-8 / SOIC-8</text>
+        <text x="180" y="135" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">脚距 1.27 mm</text>
+        ${[0, 1, 2, 3].map((i) => `
+          <rect x="${122 + i * 34}" y="48" width="10" height="22" fill="#cbd5e1"/>
+          <text x="${127 + i * 34}" y="38" fill="#94a3b8" font-size="11" font-family="monospace" text-anchor="middle">${8 - i}</text>
+          <rect x="${122 + i * 34}" y="160" width="10" height="22" fill="#cbd5e1"/>
+          <text x="${127 + i * 34}" y="200" fill="${i === 0 ? '#38bdf8' : '#94a3b8'}" font-size="11" font-family="monospace" text-anchor="middle">${1 + i}</text>
+        `).join('')}
+      `;
+    }
+    return `
+      <rect x="115" y="80" width="130" height="70" rx="4" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+      <text x="180" y="120" fill="#f1f5f9" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">SOT-23-3</text>
+      <rect x="172" y="54" width="16" height="26" fill="#cbd5e1"/>
+      <text x="180" y="42" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="middle">3 (C/D)</text>
+      <rect x="132" y="150" width="16" height="26" fill="#cbd5e1"/>
+      <text x="140" y="196" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle">1 (B/G)</text>
+      <rect x="212" y="150" width="16" height="26" fill="#cbd5e1"/>
+      <text x="220" y="196" fill="#34d399" font-size="12" font-family="monospace" text-anchor="middle">2 (E/S)</text>
+    `;
+  }
+
+  function selectPkg(id) {
+    const p = PACKAGES.find((x) => x.id === id) || PACKAGES[0];
+    svgEl.innerHTML = renderSvg(p.svgType);
+    captionEl.textContent = `${p.name} · ${p.pins}`;
+    typeBadge.textContent = p.type;
+    titleEl.textContent = p.name;
+    pitchEl.textContent = p.pitch;
+    pinMosEl.textContent = p.pinoutMos;
+    powerEl.textContent = `${p.powerDissipation} | 热阻 RthJC: ${p.rthJc}`;
+    tipEl.innerHTML = `<strong>维修与代换要点：</strong> ${p.repairTip}`;
+  }
+
+  tabs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    tabs.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectPkg(btn.getAttribute('data-pkg'));
+  });
+
+  selectPkg('to220');
+</script>

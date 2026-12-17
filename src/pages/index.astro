@@ -1,16 +1,345 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="主页总览" activePath="/">
+  <section class="hero-panel">
+    <div class="hero-content">
+      <div class="badge badge-cyan" style="margin-bottom: 0.75rem;">交互式电子维修知识库 · {TOPICS.length} 个核心专题</div>
+      <h1 style="margin: 0 0 0.65rem; font-size: clamp(1.65rem, 3vw, 2.3rem); line-height: 1.2;">
+        电子维修与开关电源<span style="color: var(--accent-cyan);">交互实验室</span>
+      </h1>
+      <p style="margin: 0 0 1.25rem; color: var(--text-secondary); max-width: 720px; font-size: 0.98rem;">
+        按“基础参数、功率器件、电源拓扑与磁性元件、经典芯片”四大板块分页整理。每个专题均配备实时参数计算器、波形/封装图解或万用表实战检测指南，版面已预留扩展槽位以随时接入更多维修专题。
+      </p>
+
+      <div class="hero-controls">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--text-muted); flex-shrink: 0;">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="topic-search"
+            type="search"
+            placeholder="筛选主页卡片，或按 Enter 进行全站正文搜索（如 TL431、5000 Vrms、DPAK）..."
+            aria-label="搜索专题"
+          />
+          <button type="button" id="home-global-search-btn" class="btn btn-primary" style="padding: 0.28rem 0.65rem; font-size: 0.78rem; white-space: nowrap;">
+            全站正文搜索
+          </button>
+        </div>
+
+        <div class="seg-group" id="cat-filter" role="tablist" aria-label="分类筛选">
+          <button class="seg-btn active" data-cat="all" type="button">全部 ({TOPICS.length})</button>
+          {CATEGORIES.map((cat) => (
+            <button class="seg-btn" data-cat={cat.id} type="button">
+              {cat.name} ({getTopicsByCategory(cat.id).length})
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="categories-container" style="display: flex; flex-direction: column; gap: 2rem; margin-top: 1.75rem;">
+    {CATEGORIES.map((cat) => {
+      const items = getTopicsByCategory(cat.id);
+      return (
+        <section class="cat-section" id={`cat-${cat.id}`} data-category={cat.id}>
+          <div class="cat-header">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <span class="cat-dot" style={`background: ${cat.accent};`}></span>
+                <h2 style="margin: 0; font-size: 1.25rem;">{cat.name}</h2>
+                <span class="mono" style="font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.08em;">
+                  {cat.enName}
+                </span>
+              </div>
+              <p style="margin: 0.25rem 0 0; color: var(--text-secondary); font-size: 0.88rem;">
+                {cat.description}
+              </p>
+            </div>
+            <span class="badge">{items.length} 个专题</span>
+          </div>
+
+          <div class="topic-grid">
+            {items.map((topic) => (
+              <a
+                href={`/topics/${topic.slug}`}
+                class="topic-card"
+                data-search={`${topic.title} ${topic.shortTitle} ${topic.summary} ${topic.tags.join(' ')}`.toLowerCase()}
+              >
+                <div class="topic-card-top">
+                  <span class="mono" style={`font-size: 0.78rem; color: ${cat.accent}; font-weight: 600;`}>
+                    #{String(topic.order).padStart(2, '0')} · {topic.interactiveType}
+                  </span>
+                  <span class="badge">{topic.difficulty}</span>
+                </div>
+                <h3 class="topic-card-title">{topic.shortTitle}</h3>
+                <p class="topic-card-desc">{topic.summary}</p>
+                <div class="topic-card-tags">
+                  {topic.tags.map((tag) => (
+                    <span class="tag-chip">{tag}</span>
+                  ))}
+                </div>
+              </a>
+            ))}
+
+            <!-- 预留扩展槽位：后续新增专题自动填充，或保留为扩展提示 -->
+            <div class="topic-card topic-card-slot" aria-label="预留扩展专题槽位">
+              <div class="slot-icon">+</div>
+              <div style="font-weight: 600; font-size: 0.92rem; color: var(--text-secondary);">预留扩展页面</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; max-width: 220px;">
+                在 <code style="color: var(--accent-cyan);">src/data/topics.ts</code> 注册新专题并新建页面即可自动挂载到此分类。
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <!-- 底部全局扩展区预留 -->
+  <section class="panel" style="margin-top: 2.25rem; border-style: dashed; border-color: var(--border-strong); background: rgba(17, 24, 39, 0.5);">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+      <div>
+        <h3 style="margin: 0 0 0.25rem; font-size: 1rem;">未来专题扩展规划区（已预留路由与架构）</h3>
+        <p style="margin: 0; color: var(--text-secondary); font-size: 0.86rem;">
+          后续可无缝追加：示波器实测波形库、常见 PWM 控制器（UC3842 / SG3525 / ICE2A265）引脚与代换、贴片电容/电阻读数器、热风枪焊接温度曲线等模块。
+        </p>
+      </div>
+      <span class="badge badge-violet">模块化分页架构 · 可无限扩展</span>
+    </div>
+  </section>
+
+  <div id="empty-search" class="panel" style="display: none; text-align: center; margin-top: 1.5rem; padding: 2.5rem;">
+    <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem;">主页卡片标题中未找到匹配项</div>
+    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+      该关键词可能位于专题页面的正文、参数表格或公式中，可使用全站全文搜索查找。
+    </div>
+    <button type="button" id="empty-open-global-btn" class="btn btn-primary">
+      在全站正文中搜索该关键词 →
+    </button>
+  </div>
+</BaseLayout>
+
+<style>
+  .hero-panel {
+    background: linear-gradient(135deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.85));
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-wrap {
+    flex: 1 1 320px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.55rem 0.85rem;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    outline: none;
+  }
+
+  .cat-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .topic-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .topic-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 8px 24px -8px rgba(56, 189, 248, 0.22);
+  }
+
+  .topic-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .topic-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .topic-card-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  .topic-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .tag-chip {
+    font-size: 0.72rem;
+    padding: 0.15rem 0.48rem;
+    border-radius: 4px;
+    background: var(--bg-input);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .topic-card-slot {
+    border-style: dashed;
+    border-color: var(--border-subtle);
+    background: rgba(13, 20, 36, 0.45);
+    align-items: center;
+    justify-content: center;
+    min-height: 170px;
+    cursor: default;
+  }
+
+  .topic-card-slot:hover {
+    transform: none;
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+
+  .slot-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px dashed var(--border-strong);
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+  }
+</style>
+
+<script>
+  const searchInput = document.getElementById('topic-search') as HTMLInputElement | null;
+  const filterGroup = document.getElementById('cat-filter');
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.cat-section'));
+  const emptyState = document.getElementById('empty-search');
+
+  let activeCat = 'all';
+
+  function applyFilters() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    let visibleTopics = 0;
+
+    sections.forEach((sec) => {
+      const catId = sec.dataset.category || '';
+      const catMatch = activeCat === 'all' || activeCat === catId;
+      const cards = Array.from(sec.querySelectorAll<HTMLElement>('.topic-card[data-search]'));
+      const slot = sec.querySelector<HTMLElement>('.topic-card-slot');
+
+      let secVisible = 0;
+      cards.forEach((card) => {
+        const hay = card.dataset.search || '';
+        const match = catMatch && (!q || hay.includes(q));
+        card.style.display = match ? 'flex' : 'none';
+        if (match) {
+          secVisible++;
+          visibleTopics++;
+        }
+      });
+
+      if (slot) {
+        slot.style.display = catMatch && !q ? 'flex' : 'none';
+      }
+      sec.style.display = catMatch && (secVisible > 0 || !q) ? 'block' : 'none';
+    });
+
+    if (emptyState) {
+      emptyState.style.display = visibleTopics === 0 ? 'block' : 'none';
+    }
+  }
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const q = searchInput.value.trim();
+      if (q && (window as any).openGlobalSearch) {
+        e.preventDefault();
+        (window as any).openGlobalSearch(q);
+      }
+    }
+  });
+
+  document.getElementById('home-global-search-btn')?.addEventListener('click', () => {
+    const q = searchInput?.value.trim() || '';
+    if ((window as any).openGlobalSearch) {
+      (window as any).openGlobalSearch(q);
+    }
+  });
+
+  document.getElementById('empty-open-global-btn')?.addEventListener('click', () => {
+    const q = searchInput?.value.trim() || '';
+    if ((window as any).openGlobalSearch) {
+      (window as any).openGlobalSearch(q);
+    }
+  });
+
+  filterGroup?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    activeCat = btn.dataset.cat || 'all';
+    filterGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  });
+</script>

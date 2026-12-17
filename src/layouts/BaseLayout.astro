@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import { CATEGORIES } from '../data/topics';
+import SiteSearch from '../components/SiteSearch.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  activePath?: string;
+}
+
+const {
+  title,
+  description = '交互式电子维修学习中文网站：线规、LED、封装、MOS/IGBT、RCD吸收、TL431、555、变压器与开关电源拓扑。',
+  activePath = '/',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | 电子维修实验室</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h4l3-7 4 14 3-7h4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <span>电子维修实验室</span>
+            <span class="brand-sub">ElecRepair Interactive Lab</span>
+          </div>
+        </a>
+
+        <div class="header-actions">
+          <nav class="header-nav" aria-label="主导航">
+            <a href="/" class={`nav-pill ${activePath === '/' ? 'active' : ''}`}>主页目录</a>
+            {CATEGORIES.map((cat) => (
+              <a href={`/#cat-${cat.id}`} class="nav-pill">{cat.name}</a>
+            ))}
+          </nav>
+
+          <button type="button" class="header-search-btn" data-open-search aria-label="打开全站搜索 (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <span class="header-search-label">全站搜索</span>
+            <kbd class="header-search-kbd">Ctrl K</kbd>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <SiteSearch />
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer style="border-top: 1px solid var(--border-subtle); padding: 1.5rem 1.25rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+      电子维修实验室 · 交互式硬件与开关电源教学手册 · 支持持续扩展新专题
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,213 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+// 标准 AWG 1-30 数据计算 (基于 ASTM B258 退火纯铜 20°C: 电阻率 0.017241 Ω·mm²/m)
+// 额定电流(底盘布线/散热良好)与束线/安全电流、以及短时最大/熔断参考值
+const AWG_DATA = Array.from({ length: 30 }, (_, i) => {
+  const awg = i + 1;
+  const diameterMm = 0.127 * Math.pow(92, (36 - awg) / 39);
+  const areaMm2 = Math.PI * Math.pow(diameterMm / 2, 2);
+  const ohmPerMeter = 0.017241 / areaMm2;
+  // 工程常用载流参考：
+  // 1) 动力/束线额定电流 (约 4~6 A/mm² 经验及标准线束降额)
+  // 2) 底盘单线通风最大建议电流 (约 10~15 A/mm² 散热良好工况)
+  // 3) Preece 铜线 10s 熔断电流估算: I_fuse ≈ 80 * d^(1.5) (d in mm)
+  const ratedCurrent = Number((areaMm2 * 4.5 + (awg <= 10 ? 6 : awg <= 18 ? 1.2 : 0.15)).toFixed(2));
+  const maxChassisCurrent = Number((areaMm2 * 10.5 + (awg <= 12 ? 12 : 0.8)).toFixed(1));
+  const fuse10s = Number((80 * Math.pow(diameterMm, 1.5)).toFixed(1));
+
+  let typicalUse = '';
+  if (awg <= 6) typicalUse = '大功率逆变器主母线、电瓶/焊机线';
+  else if (awg <= 10) typicalUse = '光伏汇流、大功率电源输入/输出主线';
+  else if (awg <= 14) typicalUse = '家用交流电源线、开关电源大电流输出';
+  else if (awg <= 18) typicalUse = 'ATX 电源线束、主板供电、电机引线';
+  else if (awg <= 22) typicalUse = 'PCB 飞线供电、传感器供电、杜邦线';
+  else if (awg <= 26) typicalUse = '信号排线、网线、串口/通信控制线';
+  else typicalUse = '精密芯片引脚飞线、漆包线修补、微弱信号';
+
+  return {
+    awg,
+    diameterMm: Number(diameterMm.toFixed(3)),
+    areaMm2: Number(areaMm2.toFixed(4)),
+    ohmPerMeter: Number(ohmPerMeter.toFixed(5)),
+    ratedCurrent,
+    maxChassisCurrent,
+    fuse10s,
+    typicalUse,
+  };
+});
+---
+
+<TopicLayout slug="awg-wire">
+  <!-- 互动计算器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">交互式导线压降与发热计算器</h2>
+      <span class="badge badge-cyan">实时计算</span>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="awg-select">选择线规 (AWG)</label>
+        <select id="awg-select" class="input">
+          {AWG_DATA.map((row) => (
+            <option value={row.awg} selected={row.awg === 18}>
+              AWG {row.awg} ({row.areaMm2.toFixed(3)} mm² / ∅{row.diameterMm.toFixed(2)} mm)
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="wire-len">单程长度 (米 m)</label>
+        <input id="wire-len" class="input" type="number" min="0.05" step="0.1" value="1.5" />
+      </div>
+
+      <div class="field">
+        <label for="wire-curr">工作电流 (A)</label>
+        <input id="wire-curr" class="input" type="number" min="0.01" step="0.1" value="5" />
+      </div>
+
+      <div class="field">
+        <label for="wire-loop">回路方式</label>
+        <select id="wire-loop" class="input">
+          <option value="2" selected>双线往返（电源+与GND）</option>
+          <option value="1">单根导线压降</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">导线总电阻 (20°C 铜)</div>
+        <div class="kpi-value" id="kpi-res" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub" id="kpi-res-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">线路压降 ΔV</div>
+        <div class="kpi-value" id="kpi-vdrop" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub" id="kpi-vdrop-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">导线发热功耗 I²R</div>
+        <div class="kpi-value" id="kpi-power" style="color: var(--accent-rose);">—</div>
+        <div class="kpi-sub">散热不良时温升加快</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">载流安全评估</div>
+        <div class="kpi-value" id="kpi-status" style="font-size: 1.05rem;">—</div>
+        <div class="kpi-sub" id="kpi-status-sub">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AWG 1-30 完整速查表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">AWG 1–30 完整参数速查表（退火纯铜 20°C）</h2>
+      <input
+        id="awg-filter"
+        class="input"
+        style="max-width: 240px; padding: 0.38rem 0.65rem; font-size: 0.82rem;"
+        type="text"
+        placeholder="筛选 AWG 编号或用途..."
+      />
+    </div>
+
+    <div class="callout" style="margin-bottom: 1rem;">
+      <strong>维修选线口诀：</strong> AWG 数字越小线越粗；<strong>每减少 3 个 AWG 号，截面积翻倍、电阻减半</strong>；每减少 6 个 AWG 号，直径翻倍。高频或高温环境（如电源变压器附近）需按额定电流的 60%~70% 降额使用。
+    </div>
+
+    <div class="table-wrap" style="max-height: 520px; overflow-y: auto;">
+      <table class="data-table" id="awg-table">
+        <thead>
+          <tr>
+            <th>AWG</th>
+            <th>D (mm)</th>
+            <th>S (mm²)</th>
+            <th>Ω/m</th>
+            <th>额定I (A)</th>
+            <th>最大I (A)</th>
+            <th>熔断I (A)</th>
+            <th>应用场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          {AWG_DATA.map((row) => (
+            <tr data-awg={row.awg} data-text={`awg ${row.awg} ${row.typicalUse}`.toLowerCase()}>
+              <td class="mono" style="font-weight: 700; color: var(--accent-cyan);">AWG {row.awg}</td>
+              <td class="mono">{row.diameterMm.toFixed(3)}</td>
+              <td class="mono">{row.areaMm2.toFixed(4)}</td>
+              <td class="mono">{row.ohmPerMeter.toFixed(5)}</td>
+              <td class="mono" style="color: var(--accent-emerald);">{row.ratedCurrent} A</td>
+              <td class="mono" style="color: var(--accent-amber);">{row.maxChassisCurrent} A</td>
+              <td class="mono" style="color: var(--accent-rose);">~{row.fuse10s} A</td>
+              <td style="color: var(--text-secondary); font-size: 0.82rem;">{row.typicalUse}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</TopicLayout>
+
+<script define:vars={{ AWG_DATA }}>
+  const selectEl = document.getElementById('awg-select');
+  const lenEl = document.getElementById('wire-len');
+  const currEl = document.getElementById('wire-curr');
+  const loopEl = document.getElementById('wire-loop');
+  const filterEl = document.getElementById('awg-filter');
+
+  const kpiRes = document.getElementById('kpi-res');
+  const kpiResSub = document.getElementById('kpi-res-sub');
+  const kpiVdrop = document.getElementById('kpi-vdrop');
+  const kpiVdropSub = document.getElementById('kpi-vdrop-sub');
+  const kpiPower = document.getElementById('kpi-power');
+  const kpiStatus = document.getElementById('kpi-status');
+  const kpiStatusSub = document.getElementById('kpi-status-sub');
+
+  function updateCalc() {
+    const awg = Number(selectEl.value);
+    const len = Math.max(0.01, Number(lenEl.value) || 0);
+    const curr = Math.max(0, Number(currEl.value) || 0);
+    const mult = Number(loopEl.value) || 2;
+    const item = AWG_DATA.find((d) => d.awg === awg);
+    if (!item) return;
+
+    const totalLen = len * mult;
+    const totalR = item.ohmPerMeter * totalLen;
+    const vDrop = curr * totalR;
+    const pLoss = curr * curr * totalR;
+
+    kpiRes.textContent = `${totalR.toFixed(4)} Ω`;
+    kpiResSub.textContent = `总线长 ${totalLen.toFixed(2)} m · ${item.ohmPerMeter.toFixed(4)} Ω/m`;
+    kpiVdrop.textContent = `${vDrop.toFixed(3)} V`;
+    kpiVdropSub.textContent = `每米单线压降 ${(curr * item.ohmPerMeter).toFixed(3)} V/m`;
+    kpiPower.textContent = `${pLoss.toFixed(2)} W`;
+
+    if (curr <= item.ratedCurrent) {
+      kpiStatus.textContent = '安全（额定内）';
+      kpiStatus.style.color = 'var(--accent-emerald)';
+      kpiStatusSub.textContent = `低于束线额定值 ${item.ratedCurrent} A`;
+    } else if (curr <= item.maxChassisCurrent) {
+      kpiStatus.textContent = '注意发热（接近上限）';
+      kpiStatus.style.color = 'var(--accent-amber)';
+      kpiStatusSub.textContent = `仅限通风良好短线（上限 ${item.maxChassisCurrent} A）`;
+    } else {
+      kpiStatus.textContent = '过载危险！';
+      kpiStatus.style.color = 'var(--accent-rose)';
+      kpiStatusSub.textContent = `已超出最大电流 ${item.maxChassisCurrent} A，建议加粗线径`;
+    }
+  }
+
+  [selectEl, lenEl, currEl, loopEl].forEach((el) => el?.addEventListener('input', updateCalc));
+  updateCalc();
+
+  filterEl?.addEventListener('input', () => {
+    const q = filterEl.value.trim().toLowerCase();
+    document.querySelectorAll('#awg-table tbody tr').forEach((tr) => {
+      const text = tr.getAttribute('data-text') || '';
+      tr.style.display = !q || text.includes(q) ? '' : 'none';
+    });
+  });
+</script>

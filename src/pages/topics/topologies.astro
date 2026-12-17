@@ -1,0 +1,298 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const TOPOS = [
+  {
+    id: 'flyback',
+    name: '反激 (Flyback)',
+    power: '5 W – 150 W',
+    coreUse: '单向磁化（需开气隙防饱和）',
+    switchCount: '1 颗主开关管（简单低成本）',
+    vdsStress: 'Vbus + Vor + Vspike（通常 > 600V）',
+    efficiency: '80% – 88%',
+    keyFeature: '本质是“带隔离绕组的电感”：开关管导通时初级储能、次级截止；开关管关断时次级才释放能量。无需输出储能电感，多路输出极其容易。',
+    repairFocus: '① 启动电阻开路/VCC电容干涸导致不起振；② RCD 吸收电路失效炸管；③ 光耦+TL431 反馈环路故障导致输出电压漂移或打嗝。',
+  },
+  {
+    id: 'forward',
+    name: '正激 (Forward)',
+    power: '100 W – 500 W',
+    coreUse: '单向磁化（必须有磁复位绕组或双管复位）',
+    switchCount: '单管正激（1管）或双管正激（2管）',
+    vdsStress: '双管正激仅 Vbus（~400V）；单管正激需 2×Vbus',
+    efficiency: '85% – 91%',
+    keyFeature: '开关管导通时，能量直接通过变压器传向次级，同时给次级输出储能电感（续流电感）充电；关断时磁芯通过复位绕组或钳位二极管退磁。',
+    repairFocus: '① 常见于老式大功率 ATX 电脑电源、工业 24V 电源；② 次级有两个整流管（正向管+续流管）及大体积储能电感，重点查续流二极管击穿与输出滤波电容鼓包。',
+  },
+  {
+    id: 'pushpull',
+    name: '推挽 (Push-Pull)',
+    power: '150 W – 1000 W+',
+    coreUse: '双向对称磁化（磁芯利用率高，无气隙）',
+    switchCount: '2 颗低边共地开关管（驱动极简单）',
+    vdsStress: '2 × Vin（低压大电流首选）',
+    efficiency: '86% – 92%',
+    keyFeature: '两颗管子交替导通，初级绕组有中心抽头接输入正极。由于两颗管子源极均接地，无需高压悬浮驱动，非常适合 12V/24V/48V 蓄电池升压逆变器。',
+    repairFocus: '① 最怕“偏磁饱和”（两路驱动占空比不对称或管子一致性差导致磁芯单向饱和炸双管）；② 维修务必成对更换同批次开关管，并检查驱动芯片（如 SG3525/TL494）两路输出波形是否完全对称。',
+  },
+  {
+    id: 'llc',
+    name: 'LLC 谐振半桥',
+    power: '150 W – 3000 W+',
+    coreUse: '双向对称磁化（Lr + Lm + Cr 谐振）',
+    switchCount: '2 颗半桥开关管（或 4 颗全桥）',
+    vdsStress: '仅 Vbus（约 400V，应力最低）',
+    efficiency: '92% – 96%+（极高）',
+    keyFeature: '通过改变开关频率（变频调压而非传统调脉宽）工作在谐振点附近，可实现初级 MOS 零电压开通 (ZVS) 和次级二极管零电流关断 (ZCS)，EMI 极低。',
+    repairFocus: '① 常见于大功率充电器、液晶电视电源、高端服务器/PC电源；② 谐振电容 Cr 容量衰减或虚焊会导致频率失谐炸半桥；③ 维修时注意自举驱动电容（Bootstrap）失效会导致上管无法导通。',
+  },
+];
+---
+
+<TopicLayout slug="topologies">
+  <!-- 交互式拓扑切换解析 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">交互式电源拓扑原理与维修定位</h2>
+      <span class="badge badge-amber">点击切换拓扑</span>
+    </div>
+
+    <div class="seg-group" id="topo-tabs" style="margin-bottom: 1.25rem;">
+      {TOPOS.map((t, idx) => (
+        <button class={`seg-btn ${idx === 0 ? 'active' : ''}`} data-topo={t.id} type="button">
+          {t.name}
+        </button>
+      ))}
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div class="scope-box" style="min-height: 240px;">
+        <svg id="topo-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <h3 id="topo-name" style="margin: 0; font-size: 1.25rem;">—</h3>
+          <span class="badge badge-emerald" id="topo-power">—</span>
+        </div>
+
+        <p id="topo-feature" style="margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55;"></p>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <th style="width: 110px;">磁芯工作方式</th>
+                <td id="topo-core" style="font-size: 0.85rem;">—</td>
+              </tr>
+              <tr>
+                <th>开关管耐压</th>
+                <td class="mono" id="topo-vds" style="font-size: 0.85rem;">—</td>
+              </tr>
+              <tr>
+                <th>典型效率</th>
+                <td class="mono" id="topo-eff" style="color: var(--accent-cyan);">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-rose" id="topo-repair"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四大拓扑横向速查表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">四大经典开关电源拓扑横向对比总表</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>拓扑名称</th>
+            <th>典型功率</th>
+            <th>控制方式</th>
+            <th>变压器气隙</th>
+            <th>次级输出电感</th>
+            <th>典型应用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight: 700; color: var(--accent-cyan);">反激 Flyback</td>
+            <td class="mono">5–150W</td>
+            <td>PWM（定频调宽）</td>
+            <td>必须开气隙</td>
+            <td>不需要</td>
+            <td>手机充电器、机顶盒、辅助电源</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; color: var(--accent-emerald);">正激 Forward</td>
+            <td class="mono">100–500W</td>
+            <td>PWM（定频调宽）</td>
+            <td>无需大能量气隙</td>
+            <td>必须有（续流电感）</td>
+            <td>工业 24V 电源、传统台式机电源</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; color: var(--accent-amber);">推挽 Push-Pull</td>
+            <td class="mono">150–1000W+</td>
+            <td>PWM（双路互补）</td>
+            <td>无气隙（双向）</td>
+            <td>通常需要（或LC滤波）</td>
+            <td>车载逆变器、UPS 低压升压级</td>
+          </tr>
+          <tr>
+            <td style="font-weight: 700; color: var(--accent-violet);">LLC 谐振</td>
+            <td class="mono">150–3000W+</td>
+            <td>PFM（变频调压）</td>
+            <td>需精准气隙控制 Lm</td>
+            <td>不需要（直接电容滤波）</td>
+            <td>大功率 PD 快充、服务器/高端电源</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</TopicLayout>
+
+<script define:vars={{ TOPOS }}>
+  const tabs = document.getElementById('topo-tabs');
+  const svgEl = document.getElementById('topo-svg');
+  const nameEl = document.getElementById('topo-name');
+  const powerEl = document.getElementById('topo-power');
+  const featureEl = document.getElementById('topo-feature');
+  const coreEl = document.getElementById('topo-core');
+  const vdsEl = document.getElementById('topo-vds');
+  const effEl = document.getElementById('topo-eff');
+  const repairEl = document.getElementById('topo-repair');
+
+  function renderTopoSvg(id) {
+    if (id === 'flyback') {
+      return `
+        <text x="200" y="24" fill="#38bdf8" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">反激拓扑：同极性相反（异名端）</text>
+        <line x1="40" y1="55" x2="150" y2="55" stroke="#94a3b8" stroke-width="2"/>
+        <text x="35" y="50" fill="#94a3b8" font-size="11" font-family="monospace">Vbus+</text>
+        <rect x="65" y="65" width="40" height="24" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="85" y="81" fill="#fbbf24" font-size="10" text-anchor="middle">RCD</text>
+        <path d="M 150 55 q -10 12 0 24 q -10 12 0 24 q -10 12 0 24" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="140" cy="60" r="3.5" fill="#fb7185"/>
+        <line x1="168" y1="50" x2="168" y2="135" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M 186 55 q 10 12 0 24 q 10 12 0 24 q 10 12 0 24" fill="none" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="196" cy="122" r="3.5" fill="#fb7185"/>
+        <rect x="130" y="145" width="40" height="28" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="150" y="163" fill="#38bdf8" font-size="11" font-family="monospace" text-anchor="middle">MOS</text>
+        <line x1="150" y1="127" x2="150" y2="145" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="150" y1="173" x2="150" y2="195" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="186" y1="55" x2="260" y2="55" stroke="#94a3b8" stroke-width="2"/>
+        <polygon points="240,47 240,63 256,55" fill="#34d399"/>
+        <line x1="256" y1="47" x2="256" y2="63" stroke="#34d399" stroke-width="2"/>
+        <line x1="256" y1="55" x2="340" y2="55" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="186" y1="127" x2="340" y2="127" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="300" y1="55" x2="300" y2="85" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="286" y1="85" x2="314" y2="85" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="286" y1="93" x2="314" y2="93" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="300" y1="93" x2="300" y2="127" stroke="#94a3b8" stroke-width="2"/>
+        <text x="345" y="95" fill="#34d399" font-size="12" font-family="monospace">Vout</text>
+      `;
+    }
+    if (id === 'forward') {
+      return `
+        <text x="200" y="24" fill="#34d399" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">正激拓扑：同名端一致 + 次级储能电感</text>
+        <path d="M 120 55 q -10 12 0 24 q -10 12 0 24 q -10 12 0 24" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="110" cy="60" r="3.5" fill="#fb7185"/>
+        <line x1="138" y1="50" x2="138" y2="135" stroke="#64748b" stroke-width="2.5"/>
+        <path d="M 156 55 q 10 12 0 24 q 10 12 0 24 q 10 12 0 24" fill="none" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="166" cy="60" r="3.5" fill="#fb7185"/>
+        <rect x="100" y="145" width="40" height="26" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="120" y="162" fill="#38bdf8" font-size="11" font-family="monospace" text-anchor="middle">MOS</text>
+        <line x1="120" y1="127" x2="120" y2="145" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="156" y1="55" x2="230" y2="55" stroke="#94a3b8" stroke-width="2"/>
+        <polygon points="190,47 190,63 206,55" fill="#34d399"/>
+        <text x="198" y="42" fill="#34d399" font-size="10" text-anchor="middle">D1整流</text>
+        <polygon points="225,105 241,105 233,89" fill="#fbbf24"/>
+        <line x1="233" y1="55" x2="233" y2="127" stroke="#94a3b8" stroke-width="2"/>
+        <text x="255" y="102" fill="#fbbf24" font-size="10">D2续流</text>
+        <path d="M 245 55 q 10 -14 20 0 q 10 -14 20 0 q 10 -14 20 0" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="275" y="38" fill="#38bdf8" font-size="10" text-anchor="middle">储能电感 L</text>
+        <line x1="305" y1="55" x2="355" y2="55" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="156" y1="127" x2="355" y2="127" stroke="#94a3b8" stroke-width="2"/>
+        <text x="355" y="95" fill="#34d399" font-size="12" font-family="monospace">Vout</text>
+      `;
+    }
+    if (id === 'pushpull') {
+      return `
+        <text x="200" y="24" fill="#fbbf24" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">推挽拓扑：中心抽头 + 双管共地交替导通</text>
+        <line x1="50" y1="95" x2="140" y2="95" stroke="#fb7185" stroke-width="2"/>
+        <text x="35" y="90" fill="#fb7185" font-size="11" font-family="monospace">Vin+</text>
+        <path d="M 140 50 q -10 11 0 22 q -10 11 0 22" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <path d="M 140 95 q -10 11 0 22 q -10 11 0 22" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="70" y="40" width="44" height="24" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="92" y="56" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">Q1</text>
+        <rect x="70" y="128" width="44" height="24" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+        <text x="92" y="144" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">Q2</text>
+        <line x1="114" y1="52" x2="140" y2="52" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="114" y1="140" x2="140" y2="140" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="162" y1="45" x2="162" y2="145" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="170" y1="45" x2="170" y2="145" stroke="#64748b" stroke-width="2.5"/>
+        <path d="M 192 50 q 10 22 0 44 q 10 22 0 44" fill="none" stroke="#34d399" stroke-width="2.5"/>
+        <line x1="192" y1="50" x2="320" y2="50" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="192" y1="138" x2="320" y2="138" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="245" y="72" width="54" height="44" rx="4" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+        <text x="272" y="98" fill="#34d399" font-size="10" text-anchor="middle">全波整流</text>
+        <text x="335" y="98" fill="#34d399" font-size="12" font-family="monospace">Vout</text>
+      `;
+    }
+    return `
+      <text x="200" y="24" fill="#a78bfa" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">LLC 谐振半桥：Lr + Lm + Cr 变频软开关</text>
+      <rect x="45" y="45" width="44" height="26" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="67" y="62" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">Q1(上)</text>
+      <rect x="45" y="125" width="44" height="26" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="67" y="142" fill="#38bdf8" font-size="10" font-family="monospace" text-anchor="middle">Q2(下)</text>
+      <line x1="67" y1="71" x2="67" y2="125" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="67" y1="98" x2="110" y2="98" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Lr -->
+      <path d="M 110 98 q 8 -14 16 0 q 8 -14 16 0 q 8 -14 16 0" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+      <text x="134" y="78" fill="#a78bfa" font-size="11" font-family="monospace" text-anchor="middle">Lr</text>
+      <!-- Cr -->
+      <line x1="158" y1="98" x2="178" y2="98" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="178" y1="84" x2="178" y2="112" stroke="#34d399" stroke-width="3"/>
+      <line x1="186" y1="84" x2="186" y2="112" stroke="#34d399" stroke-width="3"/>
+      <text x="182" y="74" fill="#34d399" font-size="11" font-family="monospace" text-anchor="middle">Cr</text>
+      <line x1="186" y1="98" x2="230" y2="98" stroke="#94a3b8" stroke-width="2"/>
+      <!-- Lm + Transformer -->
+      <path d="M 230 65 q -10 16 0 33 q -10 16 0 33" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      <text x="220" y="55" fill="#fbbf24" font-size="11" font-family="monospace" text-anchor="middle">Lm</text>
+      <line x1="250" y1="60" x2="250" y2="140" stroke="#64748b" stroke-width="2.5"/>
+      <path d="M 270 65 q 10 16 0 33 q 10 16 0 33" fill="none" stroke="#34d399" stroke-width="2.5"/>
+      <line x1="270" y1="65" x2="340" y2="65" stroke="#94a3b8" stroke-width="2"/>
+      <line x1="270" y1="131" x2="340" y2="131" stroke="#94a3b8" stroke-width="2"/>
+      <text x="345" y="102" fill="#34d399" font-size="12" font-family="monospace">Vout</text>
+    `;
+  }
+
+  function selectTopo(id) {
+    const t = TOPOS.find((x) => x.id === id) || TOPOS[0];
+    svgEl.innerHTML = renderTopoSvg(t.id);
+    nameEl.textContent = t.name;
+    powerEl.textContent = `功率范围：${t.power}`;
+    featureEl.textContent = t.keyFeature;
+    coreEl.textContent = t.coreUse;
+    vdsEl.textContent = t.vdsStress;
+    effEl.textContent = t.efficiency;
+    repairEl.innerHTML = `<strong>维修重点与常见故障：</strong> ${t.repairFocus}`;
+  }
+
+  tabs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    tabs.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectTopo(btn.getAttribute('data-topo'));
+  });
+
+  selectTopo('flyback');
+</script>

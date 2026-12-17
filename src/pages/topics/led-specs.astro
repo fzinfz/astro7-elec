@@ -1,0 +1,229 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const LED_TYPES = [
+  { id: 'ir', name: '红外线 (IR)', wavelength: '850–940 nm', vfMin: 1.2, vfMax: 1.6, vfTyp: 1.35, ifTyp: 20, ifMax: 50, color: '#991b1b', material: 'GaAs / AlGaAs', note: '遥控器、光耦内部发射管（EL817内为约1.2V）' },
+  { id: 'red', name: '标准红光', wavelength: '620–660 nm', vfMin: 1.8, vfMax: 2.2, vfTyp: 2.0, ifTyp: 15, ifMax: 25, color: '#ef4444', material: 'AlGaInP / GaAsP', note: '电源指示灯最常见，万用表二极管档通常可直接点亮' },
+  { id: 'amber', name: '橙 / 琥珀色', wavelength: '600–620 nm', vfMin: 1.9, vfMax: 2.2, vfTyp: 2.05, ifTyp: 15, ifMax: 25, color: '#f97316', material: 'AlGaInP', note: '状态指示灯、充电器红绿双色灯之一' },
+  { id: 'yellow', name: '黄光', wavelength: '585–595 nm', vfMin: 1.9, vfMax: 2.3, vfTyp: 2.1, ifTyp: 15, ifMax: 25, color: '#eab308', material: 'AlGaInP', note: '网络口、工业控制板警告指示' },
+  { id: 'green_std', name: '普绿（黄绿）', wavelength: '565–575 nm', vfMin: 2.0, vfMax: 2.4, vfTyp: 2.15, ifTyp: 15, ifMax: 25, color: '#84cc16', material: 'GaP', note: '老式仪器、路由器常见黄绿色指示灯' },
+  { id: 'green_pure', name: '翠绿（高亮度）', wavelength: '515–530 nm', vfMin: 2.8, vfMax: 3.4, vfTyp: 3.1, ifTyp: 20, ifMax: 30, color: '#10b981', material: 'InGaN', note: '氮化铟镓体系，压降与蓝/白光接近' },
+  { id: 'blue', name: '蓝光', wavelength: '450–475 nm', vfMin: 2.8, vfMax: 3.4, vfTyp: 3.1, ifTyp: 20, ifMax: 30, color: '#3b82f6', material: 'InGaN', note: '高亮度蓝牙/设备指示，注意部分老式万用表2.8V二极管档无法点亮' },
+  { id: 'white', name: '白光 (WLED)', wavelength: '蓝光+荧光粉', vfMin: 2.9, vfMax: 3.5, vfTyp: 3.2, ifTyp: 20, ifMax: 30, color: '#f8fafc', material: 'InGaN + YAG', note: '液晶背光灯珠多为3V/6V/9V（6V/9V为多颗芯片串联封装）' },
+  { id: 'uv', name: '紫光 / 紫外 (UV)', wavelength: '365–405 nm', vfMin: 3.2, vfMax: 3.8, vfTyp: 3.4, ifTyp: 20, ifMax: 30, color: '#a855f7', material: 'InGaN / AlGaN', note: 'UV固化灯、验钞灯，压降最高' },
+];
+---
+
+<TopicLayout slug="led-specs">
+  <!-- 互动限流电阻计算器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">LED 颜色选择与限流电阻计算器</h2>
+      <span class="badge badge-cyan">实时仿真</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div class="field-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="led-type">LED 颜色 / 类型</label>
+          <select id="led-type" class="input">
+            {LED_TYPES.map((l) => (
+              <option value={l.id} selected={l.id === 'blue'}>
+                {l.name} (Vf ≈ {l.vfTyp} V)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="field">
+            <label for="led-vin">供电电压 V<sub>in</sub> (V)</label>
+            <input id="led-vin" class="input" type="number" step="0.1" min="1.5" value="12" />
+          </div>
+          <div class="field">
+            <label for="led-count">串联颗数 N</label>
+            <input id="led-count" class="input" type="number" step="1" min="1" max="20" value="1" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="field">
+            <label for="led-vf">单颗压降 V<sub>f</sub> (V)</label>
+            <input id="led-vf" class="input" type="number" step="0.05" min="0.8" max="5" value="3.1" />
+          </div>
+          <div class="field">
+            <label for="led-if">目标电流 I<sub>f</sub> (mA)</label>
+            <input id="led-if" class="input" type="number" step="1" min="1" max="100" value="15" />
+          </div>
+        </div>
+      </div>
+
+      <!-- LED 视觉预览与计算结果 -->
+      <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+        <div class="scope-box" style="display: flex; align-items: center; gap: 1.25rem; padding: 1.1rem 1.25rem;">
+          <div id="led-bulb" style="width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.25); transition: all 0.2s ease;"></div>
+          <div>
+            <div id="led-preview-title" style="font-weight: 700; font-size: 1.05rem;">蓝光</div>
+            <div id="led-preview-meta" class="mono" style="font-size: 0.8rem; color: var(--text-secondary);">波长 450–475 nm · 材料 InGaN</div>
+            <div id="led-preview-note" style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem;"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">理论限流电阻 R</div>
+            <div class="kpi-value" id="led-r-exact" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub" id="led-r-e24">推荐 E24 标称值：—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">电阻功耗 P<sub>R</sub></div>
+            <div class="kpi-value" id="led-p-res" style="color: var(--accent-amber);">—</div>
+            <div class="kpi-sub" id="led-pkg-advice">封装建议：—</div>
+          </div>
+        </div>
+
+        <div id="led-warn" class="callout callout-rose" style="display: none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全颜色参数表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">常见颜色 LED 电压、电流与材料对照表</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>颜色</th>
+            <th>波长范围</th>
+            <th>正向压降 V<sub>f</sub></th>
+            <th>指示用典型电流</th>
+            <th>常规最大连续电流</th>
+            <th>半导体材料</th>
+            <th>维修注意事项</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LED_TYPES.map((l) => (
+            <tr>
+              <td>
+                <span style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600;">
+                  <span style={`width: 11px; height: 11px; border-radius: 50%; background: ${l.color}; box-shadow: 0 0 8px ${l.color};`}></span>
+                  {l.name}
+                </span>
+              </td>
+              <td class="mono">{l.wavelength}</td>
+              <td class="mono" style="color: var(--accent-cyan);">{l.vfMin}–{l.vfMax} V</td>
+              <td class="mono">5–{l.ifTyp} mA</td>
+              <td class="mono" style="color: var(--accent-amber);">{l.ifMax} mA</td>
+              <td class="mono" style="font-size: 0.8rem;">{l.material}</td>
+              <td style="font-size: 0.82rem; color: var(--text-secondary);">{l.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-emerald" style="margin-top: 1rem;">
+      <strong>维修实测技巧：</strong>
+      ① 贴片 LED（如 0603/0805）通常背面有 <strong>T 字形或三角形绿色箭头</strong>，箭头指向为<strong>负极 (K)</strong>；直插 LED 较短引脚、内部碗状大支架为负极。
+      ② 电视背光灯条维修时，单颗白光灯珠可能是 <strong>3V（单芯片）</strong> 或 <strong>6V（双芯串联）</strong>，若用普通万用表二极管档测 6V 灯珠不会亮，需使用专用恒流背光测试仪。
+    </div>
+  </section>
+</TopicLayout>
+
+<script define:vars={{ LED_TYPES }}>
+  const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+  function nearestE24(val) {
+    if (val <= 0) return 0;
+    const exp = Math.floor(Math.log10(val)) - 1;
+    const base = Math.pow(10, exp);
+    let best = E24[0] * base;
+    let diff = Math.abs(val - best);
+    for (const m of [...E24, 100]) {
+      const cand = m * base;
+      if (Math.abs(val - cand) < diff) {
+        diff = Math.abs(val - cand);
+        best = cand;
+      }
+    }
+    return best;
+  }
+
+  const typeEl = document.getElementById('led-type');
+  const vinEl = document.getElementById('led-vin');
+  const countEl = document.getElementById('led-count');
+  const vfEl = document.getElementById('led-vf');
+  const ifEl = document.getElementById('led-if');
+
+  const bulbEl = document.getElementById('led-bulb');
+  const titleEl = document.getElementById('led-preview-title');
+  const metaEl = document.getElementById('led-preview-meta');
+  const noteEl = document.getElementById('led-preview-note');
+  const rExactEl = document.getElementById('led-r-exact');
+  const rE24El = document.getElementById('led-r-e24');
+  const pResEl = document.getElementById('led-p-res');
+  const pkgEl = document.getElementById('led-pkg-advice');
+  const warnEl = document.getElementById('led-warn');
+
+  function syncType() {
+    const item = LED_TYPES.find((l) => l.id === typeEl.value);
+    if (!item) return;
+    vfEl.value = item.vfTyp;
+    ifEl.value = item.ifTyp;
+    updateLed();
+  }
+
+  function updateLed() {
+    const item = LED_TYPES.find((l) => l.id === typeEl.value) || LED_TYPES[0];
+    const vin = Number(vinEl.value) || 0;
+    const n = Math.max(1, Math.floor(Number(countEl.value) || 1));
+    const vf = Number(vfEl.value) || 0;
+    const ifMa = Math.max(0.1, Number(ifEl.value) || 0);
+    const ifA = ifMa / 1000;
+
+    titleEl.textContent = item.name;
+    metaEl.textContent = `波长 ${item.wavelength} · 材料 ${item.material}`;
+    noteEl.textContent = item.note;
+
+    const totalVf = vf * n;
+    const vDropR = vin - totalVf;
+
+    if (vDropR <= 0) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = `<strong>供电不足：</strong> 串联总压降 ${totalVf.toFixed(2)} V 已大于或等于供电电压 ${vin.toFixed(2)} V，LED 无法正常导通！请提高 V<sub>in</sub> 或减少串联颗数。`;
+      rExactEl.textContent = '无法导通';
+      rE24El.textContent = '推荐 E24 标称值：—';
+      pResEl.textContent = '0 mW';
+      pkgEl.textContent = '封装建议：—';
+      bulbEl.style.background = '#1e293b';
+      bulbEl.style.boxShadow = 'none';
+      return;
+    }
+
+    warnEl.style.display = 'none';
+    const r = vDropR / ifA;
+    const e24 = nearestE24(r);
+    const pMw = vDropR * ifA * 1000;
+
+    rExactEl.textContent = r >= 1000 ? `${(r / 1000).toFixed(2)} kΩ` : `${r.toFixed(1)} Ω`;
+    rE24El.textContent = `推荐 E24 标称值：${e24 >= 1000 ? (e24 / 1000).toFixed(2) + ' kΩ' : e24.toFixed(0) + ' Ω'}`;
+    pResEl.textContent = pMw >= 1000 ? `${(pMw / 1000).toFixed(2)} W` : `${pMw.toFixed(1)} mW`;
+
+    if (pMw < 50) pkgEl.textContent = '封装建议：0603 / 0805 (1/10W~1/8W)';
+    else if (pMw < 125) pkgEl.textContent = '封装建议：0805 / 1206 (1/4W)';
+    else if (pMw < 250) pkgEl.textContent = '封装建议：1206 / 1/2W 插件电阻';
+    else pkgEl.textContent = '封装建议：1W~2W 功率电阻（注意发热）';
+
+    const glow = Math.min(28, 6 + ifMa * 0.8);
+    bulbEl.style.background = `radial-gradient(circle at 35% 35%, #ffffff, ${item.color})`;
+    bulbEl.style.boxShadow = `0 0 ${glow}px ${item.color}`;
+  }
+
+  typeEl?.addEventListener('change', syncType);
+  [vinEl, countEl, vfEl, ifEl].forEach((el) => el?.addEventListener('input', updateLed));
+  syncType();
+</script>

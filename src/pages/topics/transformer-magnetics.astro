@@ -1,0 +1,184 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="transformer-magnetics">
+  <!-- 交互式漏感能量与电压尖峰模拟 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">漏感 L<sub>k</sub> 与励磁电感 L<sub>m</sub> 交互模拟</h2>
+      <span class="badge badge-amber">能量与尖峰</span>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="mag-lm">励磁电感 L<sub>m</sub> <span class="mono" id="lbl-lm">600 µH</span></label>
+        <input id="mag-lm" type="range" min="150" max="2000" step="50" value="600" />
+      </div>
+      <div class="field">
+        <label for="mag-lk-pct">漏感占比 (L<sub>k</sub> / L<sub>m</sub>) <span class="mono" id="lbl-lk-pct">2.5 %</span></label>
+        <input id="mag-lk-pct" type="range" min="0.5" max="8" step="0.5" value="2.5" />
+      </div>
+      <div class="field">
+        <label for="mag-ipk">初级峰值电流 I<sub>pk</sub> <span class="mono" id="lbl-ipk">2.5 A</span></label>
+        <input id="mag-ipk" type="range" min="0.5" max="8" step="0.1" value="2.5" />
+      </div>
+      <div class="field">
+        <label for="mag-fsw">开关频率 f<sub>sw</sub> <span class="mono" id="lbl-fsw">65 kHz</span></label>
+        <input id="mag-fsw" type="range" min="20" max="150" step="5" value="65" />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">漏感绝对值 L<sub>k</sub></div>
+        <div class="kpi-value" id="mag-lk-val" style="color: var(--accent-rose);">—</div>
+        <div class="kpi-sub">目标：通常控制在 L<sub>m</sub> 的 1%~3% 以内</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">反激储能总功率 (½·L<sub>m</sub>·I<sub>pk</sub>²·f)</div>
+        <div class="kpi-value" id="mag-pm-val" style="color: var(--accent-emerald);">—</div>
+        <div class="kpi-sub">传递到次级的有效能量基础</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">漏感白白消耗的功率 P<sub>Lk</sub></div>
+        <div class="kpi-value" id="mag-plk-val" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub">必须由 RCD 吸收电路消耗为热量</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">工艺健康度评价</div>
+        <div class="kpi-value" id="mag-health" style="font-size: 1.05rem;">—</div>
+        <div class="kpi-sub" id="mag-health-sub">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 变压器等效模型图解 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">开关变压器物理等效模型</h2>
+    </div>
+
+    <div class="scope-box" style="padding: 1.2rem;">
+      <svg viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg">
+        <!-- Primary input -->
+        <line x1="30" y1="50" x2="110" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="30" cy="50" r="4" fill="#38bdf8"/>
+        <text x="20" y="38" fill="#38bdf8" font-size="12" font-family="monospace">Vbus+</text>
+
+        <!-- Leakage inductance Lk -->
+        <path d="M 110 50 q 10 -18 20 0 q 10 -18 20 0 q 10 -18 20 0 q 10 -18 20 0" fill="none" stroke="#fb7185" stroke-width="3"/>
+        <text x="150" y="25" fill="#fb7185" font-size="13" font-family="monospace" text-anchor="middle" font-weight="bold">Lk (漏感)</text>
+        <text x="150" y="72" fill="#94a3b8" font-size="10" text-anchor="middle">不耦合·产生关断尖峰</text>
+
+        <line x1="190" y1="50" x2="360" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+
+        <!-- Magnetizing inductance Lm in parallel -->
+        <line x1="255" y1="50" x2="255" y2="75" stroke="#94a3b8" stroke-width="2"/>
+        <path d="M 255 75 q 16 8 0 16 q 16 8 0 16 q 16 8 0 16 q 16 8 0 16" fill="none" stroke="#34d399" stroke-width="3"/>
+        <line x1="255" y1="139" x2="255" y2="155" stroke="#94a3b8" stroke-width="2"/>
+        <text x="235" y="112" fill="#34d399" font-size="13" font-family="monospace" text-anchor="end" font-weight="bold">Lm (励磁)</text>
+        <text x="235" y="128" fill="#94a3b8" font-size="10" text-anchor="end">存储磁能</text>
+
+        <!-- Ideal Transformer -->
+        <path d="M 360 50 q -14 10 0 20 q -14 10 0 20 q -14 10 0 20 q -14 10 0 20 q -14 10 0 20" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="378" y1="50" x2="378" y2="155" stroke="#64748b" stroke-width="2.5"/>
+        <line x1="386" y1="50" x2="386" y2="155" stroke="#64748b" stroke-width="2.5"/>
+        <path d="M 404 50 q 14 10 0 20 q 14 10 0 20 q 14 10 0 20 q 14 10 0 20 q 14 10 0 20" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="382" y="175" fill="#94a3b8" font-size="11" text-anchor="middle">理想变压器 Np : Ns</text>
+
+        <!-- Return & Secondary -->
+        <line x1="30" y1="155" x2="360" y2="155" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="30" cy="155" r="4" fill="#38bdf8"/>
+        <text x="20" y="175" fill="#94a3b8" font-size="12" font-family="monospace">Drain (开关管)</text>
+
+        <line x1="404" y1="50" x2="540" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+        <line x1="404" y1="155" x2="540" y2="155" stroke="#94a3b8" stroke-width="2.5"/>
+        <circle cx="540" cy="50" r="4" fill="#34d399"/>
+        <circle cx="540" cy="155" r="4" fill="#34d399"/>
+        <text x="555" y="105" fill="#34d399" font-size="12" font-family="monospace">次级输出绕组</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 电桥实测方法 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">LCR 电桥实测 L<sub>m</sub> 与 L<sub>k</sub> 的标准步骤（维修必会）</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-emerald">
+        <strong>1. 测励磁电感 L<sub>m</sub>（开路法）：</strong>
+        <p style="margin: 0.35rem 0 0; font-size: 0.88rem;">
+          将变压器拆下，<strong>所有次级与辅助绕组全部悬空开路</strong>。电桥设为 <strong>10kHz / 1V</strong>（或 100kHz），直接测量初级主绕组两端，读数即为 <span class="mono">L<sub>p</sub> = L<sub>m</sub> + L<sub>k</sub> ≈ L<sub>m</sub></span>。若实测远小于标称值，说明磁芯可能开裂或绕组匝间短路！
+        </p>
+      </div>
+      <div class="callout callout-rose">
+        <strong>2. 测漏感 L<sub>k</sub>（短接法）：</strong>
+        <p style="margin: 0.35rem 0 0; font-size: 0.88rem;">
+          用粗铜线将<strong>次级所有输出绕组短接</strong>（焊锡连起来），此时理想变压器初级侧被反射短路，L<sub>m</sub> 被旁路，再用 LCR 电桥（建议 <strong>100kHz</strong>）测初级绕组两端，此时读数就是<strong>初级折算总漏感 L<sub>k</sub></strong>！
+        </p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>降漏感绕制工艺（“三明治绕法”）：</strong> 将初级绕组拆成两半，中间夹着次级绕组（Primary-1 → Secondary → Primary-2），可大幅增加耦合面积，将漏感从 5% 以上降至 <strong>1%–2%</strong>，显著减小开关管关断尖峰与 RCD 发热。
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const lmEl = document.getElementById('mag-lm') as HTMLInputElement;
+  const lkPctEl = document.getElementById('mag-lk-pct') as HTMLInputElement;
+  const ipkEl = document.getElementById('mag-ipk') as HTMLInputElement;
+  const fswEl = document.getElementById('mag-fsw') as HTMLInputElement;
+
+  const lblLm = document.getElementById('lbl-lm')!;
+  const lblLkPct = document.getElementById('lbl-lk-pct')!;
+  const lblIpk = document.getElementById('lbl-ipk')!;
+  const lblFsw = document.getElementById('lbl-fsw')!;
+
+  const lkValEl = document.getElementById('mag-lk-val')!;
+  const pmValEl = document.getElementById('mag-pm-val')!;
+  const plkValEl = document.getElementById('mag-plk-val')!;
+  const healthEl = document.getElementById('mag-health')!;
+  const healthSubEl = document.getElementById('mag-health-sub')!;
+
+  function updateMag() {
+    const lmUh = Number(lmEl.value);
+    const pct = Number(lkPctEl.value);
+    const ipk = Number(ipkEl.value);
+    const fswKhz = Number(fswEl.value);
+
+    lblLm.textContent = `${lmUh} µH`;
+    lblLkPct.textContent = `${pct.toFixed(1)} %`;
+    lblIpk.textContent = `${ipk.toFixed(1)} A`;
+    lblFsw.textContent = `${fswKhz} kHz`;
+
+    const lkUh = lmUh * (pct / 100);
+    const pm = 0.5 * (lmUh * 1e-6) * ipk * ipk * (fswKhz * 1e3);
+    const plk = 0.5 * (lkUh * 1e-6) * ipk * ipk * (fswKhz * 1e3);
+
+    lkValEl.textContent = `${lkUh.toFixed(1)} µH`;
+    pmValEl.textContent = `${pm.toFixed(1)} W`;
+    plkValEl.textContent = `${plk.toFixed(2)} W`;
+
+    if (pct <= 2.0) {
+      healthEl.textContent = '优秀（三明治工艺）';
+      healthEl.style.color = 'var(--accent-emerald)';
+      healthSubEl.textContent = '漏感极小，RCD 发热低，开关管尖峰易控制';
+    } else if (pct <= 4.0) {
+      healthEl.textContent = '正常（普通绕法）';
+      healthEl.style.color = 'var(--accent-cyan)';
+      healthSubEl.textContent = '需匹配合适的 RCD 钳位电路';
+    } else {
+      healthEl.textContent = '漏感偏大！';
+      healthEl.style.color = 'var(--accent-rose)';
+      healthSubEl.textContent = `RCD 损耗高达 ${plk.toFixed(2)} W，易导致吸收电阻/MOS 过热炸机`;
+    }
+  }
+
+  [lmEl, lkPctEl, ipkEl, fswEl].forEach((el) => el.addEventListener('input', updateMag));
+  updateMag();
+</script>

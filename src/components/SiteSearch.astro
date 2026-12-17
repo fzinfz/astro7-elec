@@ -1,0 +1,710 @@
+---
+import { CATEGORIES } from '../data/topics';
+
+const HOT_KEYWORDS = ['TL431', 'EL817', 'AWG', 'TO-220', 'RCD', '555', 'LLC', '拖尾电流', '2.495V'];
+---
+
+<div id="site-search-modal" class="search-modal" role="dialog" aria-modal="true" aria-labelledby="site-search-label" hidden>
+  <div class="search-backdrop" data-close-search></div>
+  <div class="search-dialog">
+    <div class="search-input-row">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent-cyan); flex-shrink: 0;" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+      <label id="site-search-label" for="global-search-input" class="sr-only">全站搜索电子维修知识点与正文内容</label>
+      <input
+        id="global-search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="搜索全站标题、正文、芯片型号、公式、封装（如 TL431、5000 Vrms、D²PAK、漏感）..."
+      />
+      <button type="button" class="kbd-btn" data-close-search title="按 Esc 关闭">ESC</button>
+    </div>
+
+    <div class="search-filters" id="global-search-cats" role="tablist" aria-label="按分类过滤搜索结果">
+      <button type="button" class="seg-btn active" data-cat="all">全部分类</button>
+      {CATEGORIES.map((cat) => (
+        <button type="button" class="seg-btn" data-cat={cat.id}>{cat.name}</button>
+      ))}
+    </div>
+
+    <div class="search-body" id="global-search-body">
+      <div id="global-search-suggestions" class="search-suggestions">
+        <div class="search-section-label">常用热搜词（支持全文内容、参数表格、公式检索）</div>
+        <div class="hot-chips">
+          {HOT_KEYWORDS.map((kw) => (
+            <button type="button" class="hot-chip" data-hot-kw={kw}>{kw}</button>
+          ))}
+        </div>
+        <div id="recent-search-block" style="display:none; margin-top: 1rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span class="search-section-label">最近搜索</span>
+            <button type="button" id="clear-recent-btn" class="link-btn">清空</button>
+          </div>
+          <div id="recent-search-chips" class="hot-chips"></div>
+        </div>
+      </div>
+
+      <div id="global-search-results" class="search-results" hidden></div>
+      <div id="global-search-empty" class="search-empty" hidden>
+        <div style="font-size: 1rem; font-weight: 600; margin-bottom: 0.35rem;">未找到匹配的页面或正文内容</div>
+        <div style="font-size: 0.85rem; color: var(--text-secondary);">
+          支持多关键词空格组合（如 <code>TL431 E96</code> 或 <code>EL817 CTR</code>），请尝试缩短或更换关键词。
+        </div>
+      </div>
+    </div>
+
+    <div class="search-footer">
+      <div class="search-hints">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span>
+        <span><kbd>Enter</kbd> 跳转</span>
+        <span><kbd>Esc</kbd> 关闭</span>
+      </div>
+      <div id="global-search-count" class="mono" style="font-size: 0.76rem; color: var(--text-muted);">
+        全文索引就绪
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(2.5rem, 7vh, 5rem) 1rem 1.5rem;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.76);
+    backdrop-filter: blur(6px);
+  }
+
+  .search-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    background: #0f172a;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 6rem);
+  }
+
+  .search-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: #0b1220;
+  }
+
+  .search-input-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 1rem;
+    outline: none;
+    min-width: 0;
+  }
+
+  .search-input-row input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .kbd-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    border-radius: 5px;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    cursor: pointer;
+  }
+
+  .kbd-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-cyan);
+  }
+
+  .search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(15, 23, 42, 0.9);
+  }
+
+  .search-body {
+    overflow-y: auto;
+    padding: 0.9rem 1rem;
+    flex: 1;
+  }
+
+  .search-section-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .hot-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .hot-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .hot-chip:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .link-btn {
+    border: none;
+    background: none;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .link-btn:hover {
+    color: var(--accent-cyan);
+  }
+
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  :global(.search-result-item) {
+    display: block;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: rgba(17, 24, 39, 0.75);
+    transition: border-color 0.12s ease, background 0.12s ease;
+    text-decoration: none;
+  }
+
+  :global(.search-result-item:hover),
+  :global(.search-result-item.selected) {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  :global(.search-result-meta) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    margin-bottom: 0.25rem;
+  }
+
+  :global(.search-result-title) {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  :global(.search-result-snippet) {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+  }
+
+  :global(.search-result-headings) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.45rem;
+  }
+
+  :global(.search-heading-pill) {
+    font-size: 0.72rem;
+    padding: 0.12rem 0.48rem;
+    border-radius: 4px;
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  :global(.search-modal mark) {
+    background: rgba(56, 189, 248, 0.28);
+    color: #e0f2fe;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .search-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+
+  .search-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--border-subtle);
+    background: #0b1220;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .search-hints {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .search-hints kbd {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0.08rem 0.36rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const modal = document.getElementById('site-search-modal');
+    const input = document.getElementById('global-search-input');
+    const resultsEl = document.getElementById('global-search-results');
+    const suggestionsEl = document.getElementById('global-search-suggestions');
+    const emptyEl = document.getElementById('global-search-empty');
+    const countEl = document.getElementById('global-search-count');
+    const catWrap = document.getElementById('global-search-cats');
+    const recentBlock = document.getElementById('recent-search-block');
+    const recentChips = document.getElementById('recent-search-chips');
+    const clearRecentBtn = document.getElementById('clear-recent-btn');
+
+    if (!modal || !input || !resultsEl || !suggestionsEl || !emptyEl) return;
+
+    const RECENT_KEY = 'elec_repair_recent_searches_v1';
+    let indexDocs = null;
+    let loadingPromise = null;
+    let activeCat = 'all';
+    let selectedIndex = -1;
+    let currentMatches = [];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightText(text, tokens) {
+      let safe = escapeHtml(text);
+      if (!tokens.length) return safe;
+      const sorted = [...tokens].sort((a, b) => b.length - a.length);
+      const pattern = new RegExp('(' + sorted.map(escapeRegExp).join('|') + ')', 'gi');
+      return safe.replace(pattern, '<mark>$1</mark>');
+    }
+
+    function getRecent() {
+      try {
+        const raw = localStorage.getItem(RECENT_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecent(q) {
+      const term = q.trim();
+      if (!term || term.length < 2) return;
+      try {
+        const list = [term, ...getRecent().filter((x) => x.toLowerCase() !== term.toLowerCase())].slice(0, 6);
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function renderRecent() {
+      const list = getRecent();
+      if (!recentBlock || !recentChips) return;
+      if (!list.length) {
+        recentBlock.style.display = 'none';
+        return;
+      }
+      recentBlock.style.display = 'block';
+      recentChips.innerHTML = '';
+      list.forEach((term) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hot-chip';
+        btn.textContent = term;
+        btn.addEventListener('click', () => {
+          input.value = term;
+          runSearch();
+          input.focus();
+        });
+        recentChips.appendChild(btn);
+      });
+    }
+
+    async function ensureIndex() {
+      if (indexDocs) return indexDocs;
+      if (!loadingPromise) {
+        loadingPromise = fetch('/search-index.json')
+          .then((r) => r.json())
+          .then((data) => {
+            indexDocs = Array.isArray(data.docs) ? data.docs : [];
+            return indexDocs;
+          })
+          .catch(() => {
+            indexDocs = [];
+            return indexDocs;
+          });
+      }
+      return loadingPromise;
+    }
+
+    function buildSnippet(doc, tokens) {
+      const body = doc.content || '';
+      const lowerBody = body.toLowerCase();
+      let bestPos = -1;
+      for (const t of tokens) {
+        const p = lowerBody.indexOf(t);
+        if (p !== -1) {
+          bestPos = p;
+          break;
+        }
+      }
+      if (bestPos === -1) {
+        return doc.summary;
+      }
+      const start = Math.max(0, bestPos - 42);
+      const end = Math.min(body.length, bestPos + 118);
+      return (start > 0 ? '…' : '') + body.slice(start, end).trim() + (end < body.length ? '…' : '');
+    }
+
+    function scoreDoc(doc, tokens) {
+      if (activeCat !== 'all' && doc.categoryId !== activeCat) return null;
+
+      const titleL = doc.title.toLowerCase();
+      const shortL = doc.shortTitle.toLowerCase();
+      const tagsL = doc.tags.join(' ').toLowerCase();
+      const headingsL = (doc.headings || []).join(' ').toLowerCase();
+      const summaryL = doc.summary.toLowerCase();
+      const contentL = (doc.content || '').toLowerCase();
+
+      let totalScore = 0;
+      for (const tok of tokens) {
+        let tokScore = 0;
+        if (titleL.includes(tok) || shortL.includes(tok)) tokScore += 18;
+        if (tagsL.includes(tok)) tokScore += 12;
+        if (headingsL.includes(tok)) tokScore += 9;
+        if (summaryL.includes(tok)) tokScore += 6;
+        if (contentL.includes(tok)) tokScore += 3;
+        if (tokScore === 0) return null; // AND match across tokens
+        totalScore += tokScore;
+      }
+
+      const matchedHeadings = (doc.headings || []).filter((h) =>
+        tokens.some((tok) => h.toLowerCase().includes(tok))
+      );
+
+      return {
+        doc,
+        score: totalScore,
+        snippet: buildSnippet(doc, tokens),
+        matchedHeadings: matchedHeadings.slice(0, 3),
+      };
+    }
+
+    function updateSelection() {
+      const links = resultsEl.querySelectorAll('.search-result-item');
+      links.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === selectedIndex);
+        if (idx === selectedIndex) {
+          el.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    async function runSearch() {
+      const rawQuery = input.value.trim();
+      const tokens = rawQuery
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      const docs = await ensureIndex();
+
+      if (!tokens.length && activeCat === 'all') {
+        suggestionsEl.hidden = false;
+        resultsEl.hidden = true;
+        emptyEl.hidden = true;
+        currentMatches = [];
+        selectedIndex = -1;
+        if (countEl) countEl.textContent = '已索引 ' + docs.length + ' 个专题全文';
+        renderRecent();
+        return;
+      }
+
+      suggestionsEl.hidden = true;
+
+      let matches;
+      if (!tokens.length) {
+        matches = docs
+          .filter((d) => d.categoryId === activeCat)
+          .map((d) => ({ doc: d, score: 1, snippet: d.summary, matchedHeadings: [] }));
+      } else {
+        matches = docs
+          .map((d) => scoreDoc(d, tokens))
+          .filter(Boolean)
+          .sort((a, b) => b.score - a.score || a.doc.order - b.doc.order);
+      }
+
+      currentMatches = matches;
+      selectedIndex = matches.length ? 0 : -1;
+
+      if (!matches.length) {
+        resultsEl.hidden = true;
+        emptyEl.hidden = false;
+        if (countEl) countEl.textContent = '0 条结果';
+        return;
+      }
+
+      emptyEl.hidden = true;
+      resultsEl.hidden = false;
+      if (countEl) countEl.textContent = '找到 ' + matches.length + ' 个相关专题';
+
+      resultsEl.innerHTML = matches
+        .map((m, idx) => {
+          const d = m.doc;
+          const targetUrl = rawQuery ? d.url + '?q=' + encodeURIComponent(rawQuery) : d.url;
+          const headingsHtml = m.matchedHeadings.length
+            ? '<div class="search-result-headings">' +
+              m.matchedHeadings
+                .map((h) => '<span class="search-heading-pill">§ ' + highlightText(h, tokens) + '</span>')
+                .join('') +
+              '</div>'
+            : '';
+
+          return (
+            '<a href="' +
+            escapeHtml(targetUrl) +
+            '" class="search-result-item' +
+            (idx === 0 ? ' selected' : '') +
+            '" data-result-idx="' +
+            idx +
+            '">' +
+            '<div class="search-result-meta">' +
+            '<span class="mono" style="color:' +
+            escapeHtml(d.categoryAccent) +
+            ';font-weight:600;">#' +
+            String(d.order).padStart(2, '0') +
+            ' · ' +
+            escapeHtml(d.categoryName) +
+            '</span>' +
+            '<span class="badge">' +
+            escapeHtml(d.interactiveType) +
+            '</span>' +
+            '</div>' +
+            '<div class="search-result-title">' +
+            highlightText(d.title, tokens) +
+            '</div>' +
+            '<div class="search-result-snippet">' +
+            highlightText(m.snippet, tokens) +
+            '</div>' +
+            headingsHtml +
+            '</a>'
+          );
+        })
+        .join('');
+
+      resultsEl.querySelectorAll('.search-result-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          saveRecent(rawQuery);
+        });
+      });
+    }
+
+    function openSearch(initialQuery) {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (typeof initialQuery === 'string') {
+        input.value = initialQuery;
+      }
+      renderRecent();
+      runSearch();
+      setTimeout(() => {
+        input.focus();
+        input.select();
+      }, 15);
+    }
+
+    function closeSearch() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    window.openGlobalSearch = openSearch;
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', () => openSearch());
+    });
+
+    modal.querySelectorAll('[data-close-search]').forEach((el) => {
+      el.addEventListener('click', closeSearch);
+    });
+
+    modal.querySelectorAll('[data-hot-kw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value = btn.getAttribute('data-hot-kw') || '';
+        runSearch();
+        input.focus();
+      });
+    });
+
+    if (clearRecentBtn) {
+      clearRecentBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(RECENT_KEY);
+        } catch {}
+        renderRecent();
+      });
+    }
+
+    if (catWrap) {
+      catWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        catWrap.querySelectorAll('button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        runSearch();
+        input.focus();
+      });
+    }
+
+    input.addEventListener('input', () => {
+      runSearch();
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        if (currentMatches.length) {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % currentMatches.length;
+          updateSelection();
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (currentMatches.length) {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + currentMatches.length) % currentMatches.length;
+          updateSelection();
+        }
+      } else if (e.key === 'Enter') {
+        const activeLink = resultsEl.querySelector('.search-result-item.selected');
+        if (activeLink) {
+          e.preventDefault();
+          saveRecent(input.value);
+          window.location.href = activeLink.getAttribute('href');
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hidden) openSearch();
+        else closeSearch();
+        return;
+      }
+      if (e.key === 'Escape' && !modal.hidden) {
+        closeSearch();
+        return;
+      }
+      if (
+        e.key === '/' &&
+        modal.hidden &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')
+      ) {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+
+    // If arrived with ?q=..., smoothly scroll to first matching section heading on topic page
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('q') || '').trim().toLowerCase();
+      if (q && window.location.pathname.startsWith('/topics/')) {
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const candidates = Array.from(document.querySelectorAll('.topic-main h2, .topic-main h3, .topic-main td, .topic-main p, .topic-main li'));
+        const hit = candidates.find((el) => tokens.every((t) => (el.textContent || '').toLowerCase().includes(t))) ||
+                    candidates.find((el) => tokens.some((t) => (el.textContent || '').toLowerCase().includes(t)));
+        if (hit) {
+          const panel = hit.closest('.panel') || hit;
+          setTimeout(() => {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            panel.style.boxShadow = '0 0 0 2px rgba(56, 189, 248, 0.75), 0 8px 28px rgba(56, 189, 248, 0.2)';
+            setTimeout(() => {
+              panel.style.boxShadow = '';
+            }, 2200);
+          }, 120);
+        }
+      }
+    } catch {}
+  })();
+</script>

@@ -1,0 +1,177 @@
+export interface Category {
+  id: string;
+  name: string;
+  enName: string;
+  description: string;
+  accent: string; // CSS color token
+}
+
+export interface Topic {
+  slug: string;
+  title: string;
+  shortTitle: string;
+  categoryId: string;
+  summary: string;
+  tags: string[];
+  interactiveType: string; // e.g., "计算器", "对比仿真", "图鉴", "波形模拟"
+  difficulty: '基础' | '进阶' | '实战';
+  order: number;
+}
+
+export const CATEGORIES: Category[] = [
+  {
+    id: 'basics',
+    name: '基础参数与封装',
+    enName: 'BASICS & PACKAGES',
+    description: '线规载流、LED光电特性与常见功率/IC封装识别',
+    accent: '#38bdf8', // cyan
+  },
+  {
+    id: 'devices',
+    name: '功率器件与光耦',
+    enName: 'POWER & OPTO',
+    description: 'MOSFET/IGBT选型对比、光耦隔离反馈与代换检测',
+    accent: '#34d399', // emerald
+  },
+  {
+    id: 'magnetics',
+    name: '电源拓扑与磁性元件',
+    enName: 'TOPOLOGY & MAGNETICS',
+    description: '变压器漏感励磁、RCD吸收尖峰与四大开关电源拓扑',
+    accent: '#fbbf24', // amber
+  },
+  {
+    id: 'ics',
+    name: '经典芯片与反馈计算',
+    enName: 'CLASSIC ICS & TOOLS',
+    description: 'TL431基准稳压与555定时器互动参数计算与波形实验',
+    accent: '#a78bfa', // violet
+  },
+];
+
+export const TOPICS: Topic[] = [
+  {
+    slug: 'awg-wire',
+    title: 'AWG 1–30 线规速查与压降计算',
+    shortTitle: 'AWG 1-30 线规表',
+    categoryId: 'basics',
+    summary: '覆盖 AWG 1 至 30 线径、截面积、每米电阻、底盘/束线额定电流与最大熔断电流，内置导线压降与发热计算器。',
+    tags: ['线径', '截面积', '载流量', '压降计算'],
+    interactiveType: '检索表 + 计算器',
+    difficulty: '基础',
+    order: 1,
+  },
+  {
+    slug: 'led-specs',
+    title: '不同颜色 LED 电压电流特性',
+    shortTitle: 'LED 颜色与压降',
+    categoryId: 'basics',
+    summary: '红、黄、绿、蓝、白、紫及红外/贴片 LED 的正向压降 Vf、典型电流与限流电阻实时计算与发光预览。',
+    tags: ['Vf压降', '限流电阻', '波长', '串联计算'],
+    interactiveType: '颜色预览 + 计算器',
+    difficulty: '基础',
+    order: 2,
+  },
+  {
+    slug: 'packages',
+    title: '常见功率与 IC 封装图鉴',
+    shortTitle: 'TO-220 / DPAK / DIP',
+    categoryId: 'basics',
+    summary: 'TO-220、TO-263(D²PAK)、TO-252(DPAK)、DIP、SOP 等封装引脚定义、散热焊盘、热阻与维修拆焊/代换要点。',
+    tags: ['TO-220', 'D²PAK', 'DPAK', 'DIP', '散热'],
+    interactiveType: '封装视图切换',
+    difficulty: '基础',
+    order: 3,
+  },
+  {
+    slug: 'mos-vs-igbt',
+    title: 'MOSFET vs IGBT 核心对比与选型',
+    shortTitle: 'MOS vs IGBT',
+    categoryId: 'devices',
+    summary: '从内部结构、导通压降、开关损耗与拖尾电流出发，交互对比不同电压/频率工况下的效率与万用表检测方法。',
+    tags: ['Rds(on)', 'Vce(sat)', '拖尾电流', '选型'],
+    interactiveType: '工况对比仿真',
+    difficulty: '进阶',
+    order: 4,
+  },
+  {
+    slug: 'el817-vs-tlp521',
+    title: 'EL817 vs TLP521 光耦详解与代换',
+    shortTitle: 'EL817 vs TLP521',
+    categoryId: 'devices',
+    summary: '对比 CTR 电流传输比、耐压、响应速度与引脚兼容性，明确直接代换条件与电源反馈环路光耦故障排查。',
+    tags: ['CTR分档', '光耦隔离', '代换原则', '检测'],
+    interactiveType: '参数对比 + CTR计算',
+    difficulty: '实战',
+    order: 5,
+  },
+  {
+    slug: 'transformer-magnetics',
+    title: '变压器漏感与励磁电感解析',
+    shortTitle: '变压器漏感 / 励磁',
+    categoryId: 'magnetics',
+    summary: '理解励磁电感 Lm 与漏感 Lk 的物理模型、尖峰电压成因，以及电桥开路/短路实测区分与绕制工艺要点。',
+    tags: ['Lm励磁', 'Lk漏感', '电桥测试', '尖峰'],
+    interactiveType: '波形与能量模拟',
+    difficulty: '进阶',
+    order: 6,
+  },
+  {
+    slug: 'rcd-snubber',
+    title: 'RCD 尖峰吸收电路原理与计算',
+    shortTitle: 'RCD 吸收电路',
+    categoryId: 'magnetics',
+    summary: '深入解析反激开关管关断尖峰抑制原理，交互计算钳位电阻 R、电容 C、功率损耗与维修常见烧毁故障。',
+    tags: ['钳位电压', '漏感吸收', '功率损耗', '维修'],
+    interactiveType: '参数计算 + 波形图',
+    difficulty: '实战',
+    order: 7,
+  },
+  {
+    slug: 'topologies',
+    title: '反激 vs 正激 vs 推挽 vs LLC 拓扑对比',
+    shortTitle: '四大电源拓扑对比',
+    categoryId: 'magnetics',
+    summary: '横向对比四种主流开关电源拓扑的功率区间、磁芯复位、开关管应力、效率特点与常见维修故障定位。',
+    tags: ['反激', '正激', '推挽', 'LLC谐振'],
+    interactiveType: '拓扑切换图解',
+    difficulty: '进阶',
+    order: 8,
+  },
+  {
+    slug: 'tl431-calculator',
+    title: 'TL431 精密稳压与互动计算器',
+    shortTitle: 'TL431 互动计算器',
+    categoryId: 'ics',
+    summary: '内部 2.495V 基准原理、双向实时计算分压电阻 R1/R2 与输出电压 Vout，自动校验分压电流与阴极最小工作电流。',
+    tags: ['2.495V基准', '分压计算', 'E24匹配', '检测'],
+    interactiveType: '双向互动计算器',
+    difficulty: '实战',
+    order: 9,
+  },
+  {
+    slug: '555-timer',
+    title: '555 Timer IC 原理与交互实验',
+    shortTitle: '555 定时器 IC',
+    categoryId: 'ics',
+    summary: '内部三个 5kΩ 分压器、比较器与 RS 触发器图解，无稳态/单稳态模式实时调节 R1/R2/C 观察频率、占空比与动态波形。',
+    tags: ['无稳态', '单稳态', '占空比', '动态波形'],
+    interactiveType: '实时波形实验室',
+    difficulty: '基础',
+    order: 10,
+  },
+];
+
+export function getTopicsByCategory(categoryId: string): Topic[] {
+  return TOPICS.filter((t) => t.categoryId === categoryId).sort((a, b) => a.order - b.order);
+}
+
+export function getTopicNeighbors(slug: string): { prev: Topic | null; next: Topic | null } {
+  const sorted = [...TOPICS].sort((a, b) => a.order - b.order);
+  const idx = sorted.findIndex((t) => t.slug === slug);
+  if (idx === -1) return { prev: null, next: null };
+  return {
+    prev: idx > 0 ? sorted[idx - 1] : null,
+    next: idx < sorted.length - 1 ? sorted[idx + 1] : null,
+  };
+}

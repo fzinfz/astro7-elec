@@ -1,0 +1,192 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="el817-vs-tlp521">
+  <!-- 交互式光耦 CTR 与反馈环路校验器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">光耦 CTR 电流传输比与反馈工作点计算器</h2>
+      <span class="badge badge-emerald">互动校验</span>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="opto-model">选择型号与分档</label>
+        <select id="opto-model" class="input">
+          <option value="817A">EL817A / PC817A (CTR 80%–160%)</option>
+          <option value="817B">EL817B / PC817B (CTR 130%–260%)</option>
+          <option value="817C" selected>EL817C / PC817C (CTR 200%–400%)</option>
+          <option value="817D">EL817D / PC817D (CTR 300%–600%)</option>
+          <option value="521_STD">TLP521-1 无后缀 (CTR 50%–600%)</option>
+          <option value="521_GB">TLP521-1 GB档 (CTR 100%–600%)</option>
+          <option value="521_GR">TLP521-1 GR档 (CTR 100%–300%)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="opto-if">输入发光管电流 I<sub>F</sub> (mA)</label>
+        <input id="opto-if" class="input" type="number" min="0.2" max="50" step="0.5" value="5" />
+      </div>
+
+      <div class="field">
+        <label for="opto-ic-need">初级侧所需拉低电流 I<sub>C(req)</sub> (mA)</label>
+        <input id="opto-ic-need" class="input" type="number" min="0.2" max="30" step="0.5" value="3" />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">该档位最小集电极电流 I<sub>C(min)</sub></div>
+        <div class="kpi-value" id="opto-ic-min" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub" id="opto-ctr-range">CTR 范围：—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">该档位最大集电极电流 I<sub>C(max)</sub></div>
+        <div class="kpi-value" id="opto-ic-max" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub">受限于饱和及 I<sub>Cmax</sub>(50mA)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">反馈驱动裕量判断</div>
+        <div class="kpi-value" id="opto-status" style="font-size: 1.05rem;">—</div>
+        <div class="kpi-sub" id="opto-status-sub">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EL817 vs TLP521 详细对比 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">EL817（PC817）vs TLP521 核心参数与代换对比</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>参数项目</th>
+            <th>EL817 / PC817（亿光/夏普系）</th>
+            <th>TLP521-1（东芝系）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>引脚排列 (DIP-4)</strong></td>
+            <td class="mono">1:A(+) · 2:K(-) · 3:E(发射极) · 4:C(集电极)</td>
+            <td class="mono">1:A(+) · 2:K(-) · 3:E(发射极) · 4:C(集电极)（完全兼容）</td>
+          </tr>
+          <tr>
+            <td><strong>隔离耐压 V<sub>iso</sub></strong></td>
+            <td class="mono" style="color: var(--accent-emerald);">5000 Vrms（1分钟）</td>
+            <td class="mono">2500 Vrms（老款）/ 部分新款 5000 Vrms</td>
+          </tr>
+          <tr>
+            <td><strong>集射极耐压 V<sub>CEO</sub></strong></td>
+            <td class="mono">35 V（新款常见 80 V，如 EL817C-G）</td>
+            <td class="mono">55 V</td>
+          </tr>
+          <tr>
+            <td><strong>CTR 电流传输比</strong></td>
+            <td>分档极细：<span class="mono">A(80–160%), B(130–260%), C(200–400%), D(300–600%)</span></td>
+            <td>常见：<span class="mono">无档(50–600%), GB(100–600%), GR(100–300%), BL(200–600%)</span></td>
+          </tr>
+          <tr>
+            <td><strong>响应时间 t<sub>r</sub> / t<sub>f</sub></strong></td>
+            <td class="mono">典型 4 µs / 3 µs（速度较快，约 80kHz 带宽）</td>
+            <td class="mono">典型 4–18 µs（部分批次偏慢，约 40–60kHz）</td>
+          </tr>
+          <tr>
+            <td><strong>多通道版本</strong></td>
+            <td>EL814(双向输入)、EL827(双路)、EL847(四路)</td>
+            <td>TLP521-1(单)、TLP521-2(双)、TLP521-4(四)</td>
+          </tr>
+          <tr>
+            <td><strong>维修直接代换结论</strong></td>
+            <td colspan="2" style="color: var(--text-primary);">
+              <strong>95% 开关电源反馈场景下可直接互换！</strong>但需注意两点：① <strong>优先用 EL817 替换 TLP521</strong>（耐压 5000Vrms 更高、响应更快）；② <strong>CTR 档位必须匹配或略高</strong>（例如用 817C 换 521-GR 可行，切勿用低 CTR 的 817A 去代换要求高增益的电路，否则电源带载能力下降或输出电压偏高）。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 维修检测与典型故障 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">光耦老化症状与维修检测法</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-amber">
+        <strong>光耦老化（CTR 衰减）典型故障：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>开关电源<strong>输出电压偏高</strong>（次级稳压信号传不过去，初级以为电压不够拼命升压，甚至触发过压保护打嗝）。</li>
+          <li>热机后输出不稳定、带载电压跌落或空载啸叫。</li>
+          <li><strong>维修建议：</strong> 几毛钱一个，怀疑反馈异常时直接换新 EL817C，不要只用万用表测不短路就以为它是好的（万用表测不出 CTR 严重衰减！）。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-cyan">
+        <strong>双万用表/简易上电测好坏：</strong>
+        <ol style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>拆下光耦，用数字表二极管档测 1-2 脚：正向约 <strong>1.0–1.2V</strong>（红外管），反向 OL。</li>
+          <li>测 3-4 脚：正反向均应为 OL（若导通说明接收管击穿）。</li>
+          <li><strong>功能验证：</strong> 用 5V 串联 470Ω 电阻给 1(+) 2(-) 脚供电（约 8mA），此时用另一块表二极管档测 4(+) 3(-) 脚应导通（压降跌至 0.1–0.2V），断开 1-2 供电立即恢复 OL。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const CTR_MAP: Record<string, [number, number]> = {
+    '817A': [0.8, 1.6],
+    '817B': [1.3, 2.6],
+    '817C': [2.0, 4.0],
+    '817D': [3.0, 6.0],
+    '521_STD': [0.5, 6.0],
+    '521_GB': [1.0, 6.0],
+    '521_GR': [1.0, 3.0],
+  };
+
+  const modelEl = document.getElementById('opto-model') as HTMLSelectElement;
+  const ifEl = document.getElementById('opto-if') as HTMLInputElement;
+  const icNeedEl = document.getElementById('opto-ic-need') as HTMLInputElement;
+
+  const icMinEl = document.getElementById('opto-ic-min')!;
+  const ctrRangeEl = document.getElementById('opto-ctr-range')!;
+  const icMaxEl = document.getElementById('opto-ic-max')!;
+  const statusEl = document.getElementById('opto-status')!;
+  const statusSubEl = document.getElementById('opto-status-sub')!;
+
+  function updateOpto() {
+    const [minCtr, maxCtr] = CTR_MAP[modelEl.value] || [1, 2];
+    const ifMa = Math.max(0, Number(ifEl.value) || 0);
+    const icNeed = Math.max(0, Number(icNeedEl.value) || 0);
+
+    const icMin = ifMa * minCtr;
+    const icMax = Math.min(50, ifMa * maxCtr);
+
+    icMinEl.textContent = `${icMin.toFixed(2)} mA`;
+    ctrRangeEl.textContent = `CTR 范围：${(minCtr * 100).toFixed(0)}% – ${(maxCtr * 100).toFixed(0)}%`;
+    icMaxEl.textContent = `${icMax.toFixed(2)} mA`;
+
+    if (icMin >= icNeed * 1.2) {
+      statusEl.textContent = '裕量充足（推荐）';
+      statusEl.style.color = 'var(--accent-emerald)';
+      statusSubEl.textContent = `最差档下限 ${icMin.toFixed(2)}mA 仍高于需求 ${icNeed.toFixed(2)}mA`;
+    } else if (icMax >= icNeed) {
+      statusEl.textContent = '临界/依赖个体';
+      statusEl.style.color = 'var(--accent-amber)';
+      statusSubEl.textContent = `若买到偏低 CTR 个体或长期老化后可能拉不动反馈`;
+    } else {
+      statusEl.textContent = '驱动不足！';
+      statusEl.style.color = 'var(--accent-rose)';
+      statusSubEl.textContent = `即使按最大 CTR 也仅 ${icMax.toFixed(2)}mA，需增大 I_F 或换高 CTR 档`;
+    }
+  }
+
+  [modelEl, ifEl, icNeedEl].forEach((el) => el.addEventListener('input', updateOpto));
+  updateOpto();
+</script>

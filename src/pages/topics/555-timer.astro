@@ -1,0 +1,282 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="555-timer">
+  <!-- 555 交互波形实验室 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">NE555 实时计算与示波器波形实验室</h2>
+      <span class="badge badge-violet">实时波形</span>
+    </div>
+
+    <div class="seg-group" id="t555-mode" style="margin-bottom: 1.15rem;">
+      <button class="seg-btn active" data-mode="astable" type="button">无稳态（多谐振荡输出方波）</button>
+      <button class="seg-btn" data-mode="monostable" type="button">单稳态（触发延时脉冲）</button>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="t555-ra">上电阻 R<sub>A</sub> (kΩ)</label>
+        <input id="t555-ra" class="input" type="number" min="0.5" step="0.5" value="10" />
+      </div>
+      <div class="field" id="wrap-rb">
+        <label for="t555-rb">下电阻 R<sub>B</sub> (kΩ)</label>
+        <input id="t555-rb" class="input" type="number" min="0.5" step="0.5" value="22" />
+      </div>
+      <div class="field">
+        <label for="t555-c">定时电容 C (µF)</label>
+        <input id="t555-c" class="input" type="number" min="0.001" step="0.1" value="1" />
+      </div>
+      <div class="field">
+        <label for="t555-vcc">供电电压 V<sub>CC</sub> (V)</label>
+        <input id="t555-vcc" class="input" type="number" min="4.5" max="15" step="0.5" value="5" />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label" id="lbl-out-1">输出频率 f</div>
+        <div class="kpi-value" id="val-out-1" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub" id="sub-out-1">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="lbl-out-2">高电平时间 T<sub>H</sub></div>
+        <div class="kpi-value" id="val-out-2" style="color: var(--accent-emerald);">—</div>
+        <div class="kpi-sub" id="sub-out-2">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="lbl-out-3">低电平时间 T<sub>L</sub></div>
+        <div class="kpi-value" id="val-out-3" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub" id="sub-out-3">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="lbl-out-4">占空比 Duty</div>
+        <div class="kpi-value" id="val-out-4" style="color: var(--accent-violet);">—</div>
+        <div class="kpi-sub" id="sub-out-4">标准无稳态始终 &gt; 50%</div>
+      </div>
+    </div>
+
+    <!-- 实时示波器波形 SVG -->
+    <div class="scope-box" style="margin-top: 1.15rem;">
+      <div style="display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.4rem;" class="mono">
+        <span>CH1 (青色): Pin 3 输出波形 V<sub>out</sub></span>
+        <span>CH2 (琥珀色): Pin 2/6 电容电压 V<sub>C</sub> (1/3 V<sub>CC</sub> ~ 2/3 V<sub>CC</sub>)</span>
+      </div>
+      <svg id="t555-scope" viewBox="0 0 680 190" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </section>
+
+  <!-- 555 引脚与内部原理 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">555 定时器 DIP-8 引脚速记与内部原理</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>引脚号</th>
+            <th>英文名称</th>
+            <th>核心功能</th>
+            <th>维修常见故障与测量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono" style="font-weight: 700;">Pin 1</td>
+            <td class="mono">GND</td>
+            <td>电源地</td>
+            <td>检查接地铜箔是否虚焊</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-cyan);">Pin 2</td>
+            <td class="mono">TRIG (触发)</td>
+            <td>低电平有效：电压 &lt; 1/3 V<sub>CC</sub> 时置位输出高电平</td>
+            <td>无稳态时与 6 脚相连；单稳态接按键低电平触发</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-emerald);">Pin 3</td>
+            <td class="mono">OUT (输出)</td>
+            <td>推挽输出，双极型 NE555 驱动能力高达 ±200mA</td>
+            <td>可直接驱动继电器/蜂鸣器（记得加续流二极管！）</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700;">Pin 4</td>
+            <td class="mono">RESET (复位)</td>
+            <td>低电平强制输出低；不用时必须接 V<sub>CC</sub></td>
+            <td>若芯片莫名无输出，先量 4 脚是否被拉低</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700;">Pin 5</td>
+            <td class="mono">CTRL (控制)</td>
+            <td>内部 2/3 V<sub>CC</sub> 分压点；通常接 10nF 电容到地滤波</td>
+            <td>该电容漏电会导致频率漂移</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-amber);">Pin 6</td>
+            <td class="mono">THRES (阈值)</td>
+            <td>电压 &gt; 2/3 V<sub>CC</sub> 时复位，输出变低电平</td>
+            <td>与 2 脚并接定时电容 C 正极</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700; color: var(--accent-rose);">Pin 7</td>
+            <td class="mono">DISCH (放电)</td>
+            <td>内部 OC 放电管集电极：输出低时对地导通放掉电容电荷</td>
+            <td>带载短路易烧毁内部 7 脚放电三极管</td>
+          </tr>
+          <tr>
+            <td class="mono" style="font-weight: 700;">Pin 8</td>
+            <td class="mono">V<sub>CC</sub></td>
+            <td>供电正极（NE555: 4.5–16V；CMOS 版 LMC555: 1.5–15V）</td>
+            <td>注意 NE555 功耗较大，电池供电应换 CMOS 版</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const modeGroup = document.getElementById('t555-mode')!;
+  const raEl = document.getElementById('t555-ra') as HTMLInputElement;
+  const rbEl = document.getElementById('t555-rb') as HTMLInputElement;
+  const wrapRb = document.getElementById('wrap-rb')!;
+  const cEl = document.getElementById('t555-c') as HTMLInputElement;
+  const vccEl = document.getElementById('t555-vcc') as HTMLInputElement;
+
+  const lbl1 = document.getElementById('lbl-out-1')!;
+  const val1 = document.getElementById('val-out-1')!;
+  const sub1 = document.getElementById('sub-out-1')!;
+  const lbl2 = document.getElementById('lbl-out-2')!;
+  const val2 = document.getElementById('val-out-2')!;
+  const sub2 = document.getElementById('sub-out-2')!;
+  const lbl3 = document.getElementById('lbl-out-3')!;
+  const val3 = document.getElementById('val-out-3')!;
+  const sub3 = document.getElementById('sub-out-3')!;
+  const lbl4 = document.getElementById('lbl-out-4')!;
+  const val4 = document.getElementById('val-out-4')!;
+  const sub4 = document.getElementById('sub-out-4')!;
+  const scopeSvg = document.getElementById('t555-scope')!;
+
+  let mode = 'astable';
+
+  function fmtTime(sec: number) {
+    if (sec >= 1) return `${sec.toFixed(3)} s`;
+    if (sec >= 1e-3) return `${(sec * 1e3).toFixed(2)} ms`;
+    return `${(sec * 1e6).toFixed(1)} µs`;
+  }
+
+  function update555() {
+    const ra = Math.max(0.1, Number(raEl.value) || 10) * 1e3;
+    const rb = Math.max(0.1, Number(rbEl.value) || 10) * 1e3;
+    const c = Math.max(1e-4, Number(cEl.value) || 1) * 1e-6;
+    const vcc = Math.max(3, Number(vccEl.value) || 5);
+
+    if (mode === 'astable') {
+      wrapRb.style.display = 'flex';
+      const th = 0.693 * (ra + rb) * c;
+      const tl = 0.693 * rb * c;
+      const period = th + tl;
+      const freq = 1 / period;
+      const duty = (th / period) * 100;
+
+      lbl1.textContent = '输出频率 f';
+      val1.textContent = freq >= 1000 ? `${(freq / 1000).toFixed(2)} kHz` : `${freq.toFixed(2)} Hz`;
+      sub1.textContent = `总周期 T = ${fmtTime(period)}`;
+
+      lbl2.textContent = '高电平时间 T_H';
+      val2.textContent = fmtTime(th);
+      sub2.textContent = '0.693 × (RA + RB) × C';
+
+      lbl3.textContent = '低电平时间 T_L';
+      val3.textContent = fmtTime(tl);
+      sub3.textContent = '0.693 × RB × C';
+
+      lbl4.textContent = '占空比 Duty';
+      val4.textContent = `${duty.toFixed(1)} %`;
+      sub4.textContent = '标准无稳态始终 > 50%（加二极管可调 <50%）';
+
+      drawAstableScope(duty / 100, vcc);
+    } else {
+      wrapRb.style.display = 'none';
+      const tw = 1.1 * ra * c;
+
+      lbl1.textContent = '单次脉冲宽度 T_w';
+      val1.textContent = fmtTime(tw);
+      sub1.textContent = '公式：1.1 × RA × C';
+
+      lbl2.textContent = '阈值翻转电压';
+      val2.textContent = `${((2 / 3) * vcc).toFixed(2)} V`;
+      sub2.textContent = '2/3 Vcc 时结束输出';
+
+      lbl3.textContent = '触发门限 (Pin 2)';
+      val3.textContent = `< ${((1 / 3) * vcc).toFixed(2)} V`;
+      sub3.textContent = '低于 1/3 Vcc 触发计时';
+
+      lbl4.textContent = '工作模式';
+      val4.textContent = '单稳态延时';
+      sub4.textContent = '每次触发输出一个固定宽度的正脉冲';
+
+      drawMonostableScope(vcc);
+    }
+  }
+
+  function drawAstableScope(duty: number, vcc: number) {
+    // 3 cycles across 640px (from x=20 to x=660)
+    const startX = 20;
+    const cycleW = 200;
+    const hiY = 30;
+    const loY = 92;
+    const capHiY = 126; // 2/3 Vcc
+    const capLoY = 166; // 1/3 Vcc
+
+    let sqPath = `M ${startX} ${loY}`;
+    let capPath = `M ${startX} ${capLoY}`;
+
+    for (let k = 0; k < 3; k++) {
+      const x0 = startX + k * cycleW;
+      const xHiEnd = x0 + cycleW * duty;
+      const xEnd = x0 + cycleW;
+      sqPath += ` L ${x0} ${hiY} L ${xHiEnd} ${hiY} L ${xHiEnd} ${loY} L ${xEnd} ${loY}`;
+      // Exponential-like curve via quadratic Bezier
+      const cx1 = x0 + (xHiEnd - x0) * 0.4;
+      const cx2 = xHiEnd + (xEnd - xHiEnd) * 0.4;
+      capPath += ` Q ${cx1} ${capHiY + 4}, ${xHiEnd} ${capHiY} Q ${cx2} ${capLoY - 4}, ${xEnd} ${capLoY}`;
+    }
+
+    scopeSvg.innerHTML = `
+      <line x1="20" y1="${capHiY}" x2="660" y2="${capHiY}" stroke="#334155" stroke-dasharray="4 4"/>
+      <text x="662" y="${capHiY + 4}" fill="#64748b" font-size="9" font-family="monospace">2/3Vcc</text>
+      <line x1="20" y1="${capLoY}" x2="660" y2="${capLoY}" stroke="#334155" stroke-dasharray="4 4"/>
+      <text x="662" y="${capLoY + 4}" fill="#64748b" font-size="9" font-family="monospace">1/3Vcc</text>
+      <path d="${sqPath}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+      <path d="${capPath}" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      <text x="24" y="22" fill="#38bdf8" font-size="10" font-family="monospace">Vout (0V ~ ${(vcc - 1.2).toFixed(1)}V)</text>
+    `;
+  }
+
+  function drawMonostableScope(vcc: number) {
+    scopeSvg.innerHTML = `
+      <line x1="20" y1="126" x2="660" y2="126" stroke="#334155" stroke-dasharray="4 4"/>
+      <text x="662" y="130" fill="#64748b" font-size="9" font-family="monospace">2/3Vcc</text>
+      <path d="M 20 92 L 140 92 L 140 30 L 420 30 L 420 92 L 640 92" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+      <path d="M 20 172 L 140 172 Q 250 130, 420 126 L 424 172 L 640 172" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+      <text x="140" y="22" fill="#34d399" font-size="10" font-family="monospace">← 触发脉冲 (Pin2低) | Tw = 1.1·RA·C →</text>
+      <text x="24" y="22" fill="#38bdf8" font-size="10" font-family="monospace">Vcc=${vcc}V</text>
+    `;
+  }
+
+  modeGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    mode = btn.dataset.mode || 'astable';
+    modeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    update555();
+  });
+
+  [raEl, rbEl, cEl, vccEl].forEach((el) => el.addEventListener('input', update555));
+  update555();
+</script>

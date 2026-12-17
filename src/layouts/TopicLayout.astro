@@ -1,0 +1,84 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { CATEGORIES, TOPICS, getTopicsByCategory, getTopicNeighbors } from '../data/topics';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const topic = TOPICS.find((t) => t.slug === slug);
+if (!topic) {
+  throw new Error(`Unknown topic slug: ${slug}`);
+}
+const category = CATEGORIES.find((c) => c.id === topic.categoryId);
+const { prev, next } = getTopicNeighbors(slug);
+---
+
+<BaseLayout title={topic.title} description={topic.summary} activePath={`/topics/${slug}`}>
+  <div class="topic-shell">
+    <aside class="topic-sidebar" aria-label="专题导航">
+      <a href="/" class="sidebar-link" style="margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600;">
+        <span>← 返回主页总览</span>
+      </a>
+      {CATEGORIES.map((cat) => (
+        <div>
+          <div class="sidebar-cat">{cat.name}</div>
+          {getTopicsByCategory(cat.id).map((item) => (
+            <a
+              href={`/topics/${item.slug}`}
+              class={`sidebar-link ${item.slug === slug ? 'active' : ''}`}
+            >
+              <span>{item.shortTitle}</span>
+              <span class="mono" style="font-size: 0.72rem; opacity: 0.65;">#{item.order}</span>
+            </a>
+          ))}
+        </div>
+      ))}
+    </aside>
+
+    <div class="topic-main">
+      <section class="panel" style="border-top: 3px solid var(--accent-cyan);">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.82rem; color: var(--text-muted);">
+          <a href="/" style="color: var(--text-secondary);">主页</a>
+          <span>/</span>
+          <a href={`/#cat-${topic.categoryId}`} style="color: var(--text-secondary);">{category?.name}</a>
+          <span>/</span>
+          <span style="color: var(--accent-cyan);">{topic.shortTitle}</span>
+        </div>
+
+        <h1 style="margin: 0 0 0.5rem; font-size: 1.6rem; line-height: 1.25;">{topic.title}</h1>
+        <p style="margin: 0 0 0.9rem; color: var(--text-secondary); font-size: 0.95rem;">{topic.summary}</p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+          <span class="badge badge-cyan">{topic.interactiveType}</span>
+          <span class="badge badge-emerald">难度：{topic.difficulty}</span>
+          {topic.tags.map((tag) => (
+            <span class="badge">{tag}</span>
+          ))}
+        </div>
+      </section>
+
+      <slot />
+
+      <nav class="topic-pager" aria-label="上下篇切换">
+        {prev ? (
+          <a href={`/topics/${prev.slug}`} class="pager-card">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">← 上一专题</div>
+            <div style="font-weight: 600; margin-top: 0.2rem;">{prev.shortTitle}</div>
+          </a>
+        ) : (
+          <div />
+        )}
+        {next ? (
+          <a href={`/topics/${next.slug}`} class="pager-card" style="text-align: right;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">下一专题 →</div>
+            <div style="font-weight: 600; margin-top: 0.2rem;">{next.shortTitle}</div>
+          </a>
+        ) : (
+          <div />
+        )}
+      </nav>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,186 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="mos-vs-igbt">
+  <!-- 交互式工况对比与选型模拟器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">MOSFET vs IGBT 损耗与选型交互模拟器</h2>
+      <span class="badge badge-emerald">工况仿真</span>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="sim-v">母线工作电压 V<sub>bus</sub> <span class="mono" id="lbl-v">400 V</span></label>
+        <input id="sim-v" type="range" min="24" max="1200" step="10" value="400" />
+      </div>
+      <div class="field">
+        <label for="sim-i">导通电流 I<sub>load</sub> <span class="mono" id="lbl-i">15 A</span></label>
+        <input id="sim-i" type="range" min="2" max="80" step="1" value="15" />
+      </div>
+      <div class="field">
+        <label for="sim-f">开关频率 f<sub>sw</sub> <span class="mono" id="lbl-f">40 kHz</span></label>
+        <input id="sim-f" type="range" min="5" max="200" step="5" value="40" />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">MOSFET 导通压降 (估算)</div>
+        <div class="kpi-value" id="mos-vdrop" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub" id="mos-cond-loss">导通特性：纯电阻 I²·Rds(on)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">IGBT 导通压降 V<sub>CE(sat)</sub></div>
+        <div class="kpi-value" id="igbt-vdrop" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub">导通特性：近似恒定 PN 结压降 (~1.5–2.2V)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">推荐首选器件</div>
+        <div class="kpi-value" id="rec-device" style="font-size: 1.1rem; color: var(--accent-emerald);">—</div>
+        <div class="kpi-sub" id="rec-reason">—</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;" id="sim-advice">
+      调节上方电压、电流与频率滑块，观察两者的导通压降与开关频率边界变化。
+    </div>
+  </section>
+
+  <!-- 核心参数对比表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">核心结构与电气特性全面对比</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>功率 MOSFET（场效应管）</th>
+            <th>IGBT（绝缘栅双极型晶体管）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>器件本质</strong></td>
+            <td>单极型多数载流子器件（无少子存储）</td>
+            <td>MOS 栅极 + BJT 功率级复合双极型器件</td>
+          </tr>
+          <tr>
+            <td><strong>引脚名称</strong></td>
+            <td class="mono">G (栅极) · D (漏极) · S (源极)</td>
+            <td class="mono">G (栅极) · C (集电极) · E (发射极)</td>
+          </tr>
+          <tr>
+            <td><strong>导通特性</strong></td>
+            <td>呈纯电阻性 <span class="mono">R<sub>DS(on)</sub></span>，高压管电阻急剧增大（与耐压约 2.5 次方成正比）</td>
+            <td>类似二极管+电阻，大电流下饱和压降 <span class="mono">V<sub>CE(sat)</sub> ≈ 1.5–2.2V</span> 几乎不随耐压剧增</td>
+          </tr>
+          <tr>
+            <td><strong>开关速度与损耗</strong></td>
+            <td>极快（ns 级），无拖尾电流，适合 <strong>50kHz–1MHz+</strong> 高频</td>
+            <td>关断存在<strong>拖尾电流 (Tail Current)</strong>，开关损耗大，通常限于 <strong>&lt; 40kHz</strong></td>
+          </tr>
+          <tr>
+            <td><strong>内部体二极管</strong></td>
+            <td>自带寄生体二极管（反向恢复较慢，注意高压桥臂应用）</td>
+            <td>本身无反向导通能力，大功率管常内置<strong>快恢复反并联二极管</strong>（注意区分带 D 与不带 D 型号）</td>
+          </tr>
+          <tr>
+            <td><strong>典型应用</strong></td>
+            <td>开关电源（反激/LLC）、电脑主板 DC-DC、电动车低压控制器、高频逆变</td>
+            <td>电磁炉、变频器、电焊机、新能源汽车主驱、PFC/工频UPS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 维修实测方法 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">万用表离线好坏检测与代换禁忌</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-emerald">
+        <strong>MOSFET 触发测试法（N沟道）：</strong>
+        <ol style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>先短接 G-S 放净栅极电荷。二极管档测 D-S：正向(黑D红S)应显示体二极管压降 0.45–0.65V，反向无穷大(OL)。</li>
+          <li>红表笔接 G、黑表笔接 S 充电约 1 秒后移开。</li>
+          <li>再测 D-S 应导通（压降接近 0V），再短接 G-S 放电后恢复截止，说明管子开关正常。</li>
+        </ol>
+      </div>
+      <div class="callout callout-amber">
+        <strong>IGBT 检测与代换红线：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>测 G-E、G-C 必须无穷大（若几百欧或短路则栅极击穿，务必同时检查前级驱动电阻/驱动芯片！）。</li>
+          <li><strong>代换注意：</strong>不能随便用普通 MOS 代替电磁炉/焊机里的 IGBT（耐流与抗冲击不足），也不能用 IGBT 代替高频 LLC/反激中的 MOS（拖尾电流会导致严重过热炸管）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const vEl = document.getElementById('sim-v') as HTMLInputElement;
+  const iEl = document.getElementById('sim-i') as HTMLInputElement;
+  const fEl = document.getElementById('sim-f') as HTMLInputElement;
+
+  const lblV = document.getElementById('lbl-v')!;
+  const lblI = document.getElementById('lbl-i')!;
+  const lblF = document.getElementById('lbl-f')!;
+
+  const mosVdropEl = document.getElementById('mos-vdrop')!;
+  const mosLossEl = document.getElementById('mos-cond-loss')!;
+  const igbtVdropEl = document.getElementById('igbt-vdrop')!;
+  const recDevEl = document.getElementById('rec-device')!;
+  const recReasonEl = document.getElementById('rec-reason')!;
+  const adviceEl = document.getElementById('sim-advice')!;
+
+  function updateSim() {
+    const v = Number(vEl.value);
+    const i = Number(iEl.value);
+    const f = Number(fEl.value);
+
+    lblV.textContent = `${v} V`;
+    lblI.textContent = `${i} A`;
+    lblF.textContent = `${f} kHz`;
+
+    // 估算同级别常规硅基 MOSFET Rds(on) (mΩ): 随耐压上升而显著增大
+    const rdsMohm = v <= 100 ? 8 : v <= 250 ? 35 : v <= 650 ? 180 : 650;
+    const mosVdrop = (i * rdsMohm) / 1000;
+    const igbtVdrop = 1.4 + i * 0.018;
+
+    mosVdropEl.textContent = `${mosVdrop.toFixed(2)} V`;
+    mosLossEl.textContent = `估算 Rds(on) ≈ ${rdsMohm} mΩ · 导通损耗 ${(mosVdrop * i * 0.5).toFixed(1)} W`;
+    igbtVdropEl.textContent = `${igbtVdrop.toFixed(2)} V`;
+
+    if (v <= 250) {
+      recDevEl.textContent = 'MOSFET (绝对优势)';
+      recDevEl.style.color = 'var(--accent-cyan)';
+      recReasonEl.textContent = '低压下 MOSFET 导通电阻极低且无拖尾损耗';
+      adviceEl.innerHTML = `<strong>工况分析：</strong> 在 ${v}V 低压段，MOSFET 导通压降仅 ${mosVdrop.toFixed(2)}V，远低于 IGBT 的恒定门坎压降，全频段均应选用 MOSFET。`;
+    } else if (f >= 60) {
+      recDevEl.textContent = 'MOSFET / SiC MOS';
+      recDevEl.style.color = 'var(--accent-cyan)';
+      recReasonEl.textContent = `${f} kHz 高频下普通 IGBT 拖尾损耗过高`;
+      adviceEl.innerHTML = `<strong>工况分析：</strong> 开关频率达到 ${f} kHz，普通硅 IGBT 会因关断拖尾电流严重发热；高压高频场景建议选用超结 MOSFET（如 CoolMOS）或 SiC MOSFET。`;
+    } else if (v >= 500 && i >= 20 && f <= 35) {
+      recDevEl.textContent = 'IGBT (高性价比优选)';
+      recDevEl.style.color = 'var(--accent-amber)';
+      recReasonEl.textContent = '高压大电流低频段 IGBT 导通压降与成本优势明显';
+      adviceEl.innerHTML = `<strong>工况分析：</strong> 在 ${v}V / ${i}A / ${f}kHz 工况下，普通高压硅 MOSFET 导通压降高达 ${mosVdrop.toFixed(2)}V，而 IGBT 仅 ${igbtVdrop.toFixed(2)}V，且频率在 IGBT 舒适区内（如电焊机、电磁炉、变频器）。`;
+    } else {
+      recDevEl.textContent = '超结 MOSFET 或高速 IGBT';
+      recDevEl.style.color = 'var(--accent-emerald)';
+      recReasonEl.textContent = '处于交界工况，需综合成本与散热评估';
+      adviceEl.innerHTML = `<strong>工况分析：</strong> 当前处于两者交界区（${v}V, ${i}A, ${f}kHz）。若追求高效率与小体积电源优先超结 MOSFET；若对成本敏感且散热片充足可选高速 IGBT。`;
+    }
+  }
+
+  [vEl, iEl, fEl].forEach((el) => el.addEventListener('input', updateSim));
+  updateSim();
+</script>
