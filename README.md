@@ -1,5 +1,14 @@
 # 交互式电子维修学习中文网站
 
+## 开发
+
+```bash
+npm install   # prepare 会自动生成 .cloudflare/types（已 gitignore）
+npm run dev
+```
+
+`npm run generate-types` 可随时重新生成 Worker 运行时类型；`tsconfig.json` 依赖该输出。
+
 ## 10 大交互式知识点分页
 1. **基础参数与封装**
    - [awg-wire.astro](src/pages/topics/awg-wire.astro)：AWG 1–30 完整线径、截面积、每米电阻、额定/最大/熔断参考电流速查表，内置导线压降、发热功耗与载流安全实时计算器。

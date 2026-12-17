@@ -1,3 +1,5 @@
+plan.md
+
 # build output
 dist/
 # generated types
@@ -22,3 +24,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# https://developers.cloudflare.com/workers/framework-guides/automatic-configuration/#supported-frameworks
+# astro add cloudflare
+.cloudflare/
+.wrangler/
