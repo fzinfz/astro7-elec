@@ -1,0 +1,337 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="ac-dc-rectify">
+  <!-- 国标电压范围 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">220VAC 国标供电电压偏差范围（GB/T 12325-2008）</h2>
+      <span class="badge badge-amber">50 Hz</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>标称电压</th>
+            <th>供电方式</th>
+            <th>允许偏差</th>
+            <th>有效值范围</th>
+            <th>整流后峰值范围（×√2）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>220 V</strong></td>
+            <td>单相</td>
+            <td><span class="mono">+7% / −10%</span></td>
+            <td class="mono">198.0 V ~ 235.4 V</td>
+            <td class="mono">280.0 V ~ 332.8 V</td>
+          </tr>
+          <tr>
+            <td><strong>380 V</strong></td>
+            <td>三相</td>
+            <td><span class="mono">±7%</span></td>
+            <td class="mono">353.4 V ~ 406.6 V</td>
+            <td class="mono">499.8 V ~ 575.0 V</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 0.9rem;">
+      <strong>维修直觉：</strong> 电网 220V 只是标称值，实际在 <strong>198V ~ 235.4V</strong> 内均属合格。按上限 235.4V 设计的整流母线，空载峰值可达
+      <strong>332.8V</strong>，因此一次侧滤波电容耐压通常选 <strong>400V</strong>；低于 350V 的电容在电压上限工况下有击穿风险。
+    </div>
+  </section>
+
+  <!-- 整流到 DC 互动计算器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">整流到 DC 互动电压计算器（桥式整流 + 电容滤波）</h2>
+      <span class="badge badge-cyan">实时计算</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;">
+      <button class="btn" data-preset-vac="198" type="button">国标下限 198V</button>
+      <button class="btn" data-preset-vac="220" type="button">标称 220V</button>
+      <button class="btn" data-preset-vac="235.4" type="button">国标上限 235.4V</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="field">
+            <label for="ac-vac">电网有效值 V<sub>ac</sub> (V)</label>
+            <input id="ac-vac" class="input" type="number" step="0.1" min="80" value="220" />
+          </div>
+          <div class="field">
+            <label for="ac-vf">每管压降 V<sub>f</sub> (V)</label>
+            <input id="ac-vf" class="input" type="number" step="0.05" min="0" value="0.7" />
+          </div>
+          <div class="field">
+            <label for="ac-cap">滤波电容 C (µF)</label>
+            <input id="ac-cap" class="input" type="number" step="10" min="1" value="470" />
+          </div>
+          <div class="field">
+            <label for="ac-load">负载电流 I<sub>load</sub> (mA)</label>
+            <input id="ac-load" class="input" type="number" step="10" min="0" value="200" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">整流峰值 V<sub>pk</sub></div>
+            <div class="kpi-value" id="ac-res-vpk" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub">V<sub>ac</sub> × √2</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">空载直流 V<sub>dc0</sub></div>
+            <div class="kpi-value" id="ac-res-vdc0" style="color: var(--accent-emerald);">—</div>
+            <div class="kpi-sub">V<sub>pk</sub> − 2V<sub>f</sub>（桥式两管导通）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">纹波峰峰值 V<sub>r</sub></div>
+            <div class="kpi-value" id="ac-res-vr" style="color: var(--accent-amber);">—</div>
+            <div class="kpi-sub">I / (100·C)，全波整流 100Hz</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">满载平均 V<sub>dc</sub></div>
+            <div class="kpi-value" id="ac-res-vdc" style="color: var(--accent-violet);">—</div>
+            <div class="kpi-sub">V<sub>dc0</sub> − V<sub>r</sub>/2</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">电容耐压建议</div>
+            <div class="kpi-value" id="ac-res-vcap" style="color: var(--accent-rose);">—</div>
+            <div class="kpi-sub" id="ac-vcap-sub">按国标上限峰值 ×1.25 选取</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">变压器二次侧参考</div>
+            <div class="kpi-value" id="ac-res-vsec" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub">有效值 ≈ (V<sub>dc</sub> + V<sub>r</sub>/2 + 2V<sub>f</sub>) / √2</div>
+          </div>
+        </div>
+
+        <div id="ac-warn" class="callout callout-amber" style="display: none;"></div>
+      </div>
+
+      <!-- 电路图 -->
+      <div class="scope-box">
+        <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg">
+          <text x="180" y="20" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">桥式整流 + 电容滤波</text>
+
+          <!-- transformer secondary -->
+          <rect x="28" y="70" width="26" height="80" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="41" y="114" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">T</text>
+          <line x1="54" y1="90" x2="96" y2="90" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="54" y1="130" x2="96" y2="130" stroke="#38bdf8" stroke-width="2"/>
+          <text x="60" y="82" fill="#38bdf8" font-size="10" font-family="monospace" id="svg-ac-vac">Vac</text>
+
+          <!-- bridge diamond -->
+          <polygon points="140,60 180,90 140,120 100,90" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- D1 top -->
+          <polygon points="132,52 148,52 140,64" fill="#fbbf24" stroke="#fbbf24" stroke-width="1"/>
+          <!-- D2 right -->
+          <polygon points="188,82 188,98 176,90" fill="#fbbf24" stroke="#fbbf24" stroke-width="1"/>
+          <!-- D3 bottom -->
+          <polygon points="132,128 148,128 140,116" fill="#fbbf24" stroke="#fbbf24" stroke-width="1"/>
+          <!-- D4 left -->
+          <polygon points="92,82 92,98 104,90" fill="#fbbf24" stroke="#fbbf24" stroke-width="1"/>
+          <text x="140" y="46" fill="#fbbf24" font-size="10" text-anchor="middle" font-family="monospace">D1</text>
+          <text x="202" y="93" fill="#fbbf24" font-size="10" text-anchor="middle" font-family="monospace">D2</text>
+          <text x="140" y="144" fill="#fbbf24" font-size="10" text-anchor="middle" font-family="monospace">D3</text>
+          <text x="78" y="93" fill="#fbbf24" font-size="10" text-anchor="middle" font-family="monospace">D4</text>
+
+          <!-- AC input to bridge -->
+          <line x1="96" y1="90" x2="100" y2="90" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="96" y1="90" x2="96" y2="130" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="96" y1="130" x2="100" y2="130" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="100" y1="90" x2="100" y2="130" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <text x="88" y="116" fill="#38bdf8" font-size="10" text-anchor="end" font-family="monospace">~ AC</text>
+
+          <!-- + rail -->
+          <line x1="140" y1="60" x2="140" y2="42" stroke="#34d399" stroke-width="2"/>
+          <line x1="140" y1="42" x2="300" y2="42" stroke="#34d399" stroke-width="2.5"/>
+          <text x="304" y="38" fill="#34d399" font-size="11" font-family="monospace">+Vdc</text>
+
+          <!-- - rail / GND -->
+          <line x1="140" y1="120" x2="140" y2="150" stroke="#64748b" stroke-width="2"/>
+          <line x1="140" y1="150" x2="300" y2="150" stroke="#64748b" stroke-width="2.5"/>
+          <text x="304" y="154" fill="#64748b" font-size="11" font-family="monospace">GND</text>
+
+          <!-- filter cap -->
+          <line x1="210" y1="42" x2="210" y2="82" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="192" y1="82" x2="228" y2="82" stroke="#a78bfa" stroke-width="2.5"/>
+          <line x1="192" y1="92" x2="228" y2="92" stroke="#a78bfa" stroke-width="2.5"/>
+          <line x1="210" y1="92" x2="210" y2="150" stroke="#94a3b8" stroke-width="2"/>
+          <text x="236" y="90" fill="#a78bfa" font-size="11" font-family="monospace" id="svg-ac-cap">C</text>
+
+          <!-- load resistor -->
+          <line x1="270" y1="42" x2="270" y2="78" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="258" y="78" width="24" height="44" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+          <text x="252" y="104" fill="#fb7185" font-size="11" text-anchor="end" font-family="monospace">Rload</text>
+          <line x1="270" y1="122" x2="270" y2="150" stroke="#94a3b8" stroke-width="2"/>
+
+          <!-- note -->
+          <text x="180" y="185" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">空载：Vdc0 = √2·Vac − 2Vf</text>
+          <text x="180" y="202" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">带载：Vdc ≈ Vdc0 − I/(200·C)</text>
+          <text x="180" y="219" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">纹波频率 = 2 × 50Hz = 100Hz</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 波形理解 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">从正弦波到平滑直流：三个阶段的波形</h2>
+    </div>
+
+    <div class="scope-box">
+      <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+        <text x="320" y="20" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">Vac 正弦 → 全波整流脉动 → 电容滤波后纹波</text>
+
+        <!-- axes -->
+        <line x1="30" y1="180" x2="610" y2="180" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="30" y1="40" x2="30" y2="180" stroke="#64748b" stroke-width="1.5"/>
+
+        <!-- sine (dashed) -->
+        <path d="M 60 110 Q 90 40 120 110 Q 150 180 180 110 Q 210 40 240 110 Q 270 180 300 110" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <text x="70" y="36" fill="#38bdf8" font-size="10" font-family="monospace">Vac（虚线）</text>
+
+        <!-- rectified humps -->
+        <path d="M 60 180 Q 90 55 120 180 Q 150 55 180 180 Q 210 55 240 180 Q 270 55 300 180" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <text x="200" y="36" fill="#fbbf24" font-size="10" font-family="monospace">全波整流（实线）</text>
+
+        <!-- filtered DC with ripple -->
+        <path d="M 330 78 Q 345 62 360 78 Q 375 94 390 78 Q 405 62 420 78 Q 435 94 450 78 Q 465 62 480 78 Q 495 94 510 78 Q 525 62 540 78" fill="none" stroke="#34d399" stroke-width="2.2"/>
+        <line x1="330" y1="78" x2="560" y2="78" stroke="#34d399" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+        <text x="380" y="36" fill="#34d399" font-size="10" font-family="monospace">滤波后 Vdc（含纹波 Vr）</text>
+
+        <!-- ripple annotation -->
+        <line x1="580" y1="62" x2="580" y2="94" stroke="#fb7185" stroke-width="1.5"/>
+        <line x1="574" y1="62" x2="586" y2="62" stroke="#fb7185" stroke-width="1.5"/>
+        <line x1="574" y1="94" x2="586" y2="94" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="592" y="82" fill="#fb7185" font-size="10" font-family="monospace">Vr</text>
+
+        <text x="320" y="205" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">电容越大 / 负载越轻 → 纹波越小 → 越接近空载峰值 √2·Vac − 2Vf</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 维修要点 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">整流母线维修要点与常见故障</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout">
+        <strong>上电浪涌：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>大容量电容上电瞬间近似短路，浪涌电流可达数十安，易烧保险或整流桥。</li>
+          <li>常见抑制手段：<strong>NTC 热敏电阻</strong>（冷态限流、热态低阻）或继电器短接 NTC。</li>
+          <li>维修代换 NTC 时不可短接了事，否则反复上电必炸保险。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-rose">
+        <strong>断电残留高压：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>400V 大电容断电后可储存电荷数分钟，<strong>维修前必须测量确认 &lt; 30V</strong>。</li>
+          <li>并联泄放电阻（bleeder，常用 100k~1MΩ）负责缓慢放电，开路会导致“关机后电人”。</li>
+          <li>放电要用电阻/灯泡，禁止螺丝刀直接短接（会烧触点、炸电容）。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-emerald">
+        <strong>电容老化与误判：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>鼓包 / 漏液 / ESR 增大 → 纹波变大、带载掉压、电源“啸叫”。</li>
+          <li>空载测得 ~310V（220V 输入）是<strong>正常现象</strong>，不能据此判断电压“偏高”。</li>
+          <li>电容容量衰减后，空载电压正常但一带载就跌落，是典型“假电压”故障。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const vacEl = document.getElementById('ac-vac') as HTMLInputElement;
+  const vfEl = document.getElementById('ac-vf') as HTMLInputElement;
+  const capEl = document.getElementById('ac-cap') as HTMLInputElement;
+  const loadEl = document.getElementById('ac-load') as HTMLInputElement;
+
+  const resVpk = document.getElementById('ac-res-vpk')!;
+  const resVdc0 = document.getElementById('ac-res-vdc0')!;
+  const resVr = document.getElementById('ac-res-vr')!;
+  const resVdc = document.getElementById('ac-res-vdc')!;
+  const resVcap = document.getElementById('ac-res-vcap')!;
+  const vcapSub = document.getElementById('ac-vcap-sub')!;
+  const resVsec = document.getElementById('ac-res-vsec')!;
+  const warnEl = document.getElementById('ac-warn')!;
+  const svgVac = document.getElementById('svg-ac-vac');
+  const svgCap = document.getElementById('svg-ac-cap');
+
+  const STD_VCAPS = [25, 35, 50, 63, 80, 100, 160, 200, 250, 350, 400, 450, 500, 550, 600];
+
+  function updateAc() {
+    const vac = Math.max(1, Number(vacEl.value) || 220);
+    const vf = Math.max(0, Number(vfEl.value) || 0);
+    const capUf = Math.max(1, Number(capEl.value) || 470);
+    const loadMa = Math.max(0, Number(loadEl.value) || 0);
+
+    const vpk = vac * Math.SQRT2;
+    const vdc0 = vpk - 2 * vf;
+    const capF = capUf * 1e-6;
+    const loadA = loadMa / 1000;
+    const vr = loadA / (100 * capF); // 全波整流纹波 100Hz: Vr = I/(f·C)
+    const vdc = vdc0 - vr / 2;
+
+    // 电容耐压：按国标上限（+7%）峰值 ×1.25 选标准档
+    const vpkMax = vac * 1.07 * Math.SQRT2;
+    const vcapNeed = vpkMax * 1.25;
+    const vcapStd = STD_VCAPS.find((v) => v >= vcapNeed) ?? 600;
+
+    const vsec = (vdc + vr / 2 + 2 * vf) / Math.SQRT2;
+
+    resVpk.textContent = `${vpk.toFixed(1)} V`;
+    resVdc0.textContent = `${vdc0.toFixed(1)} V`;
+    resVr.textContent = `${vr.toFixed(2)} V`;
+    resVdc.textContent = `${vdc.toFixed(1)} V`;
+    resVcap.textContent = `${vcapStd} V`;
+    vcapSub.textContent = `需求 ≥ ${vcapNeed.toFixed(0)}V（${vpkMax.toFixed(0)}V 峰值 ×1.25）`;
+    resVsec.textContent = `${vsec.toFixed(1)} V`;
+
+    if (svgVac) svgVac.textContent = `Vac=${vac.toFixed(0)}V`;
+    if (svgCap) svgCap.textContent = `C=${capUf.toFixed(0)}µF`;
+
+    const msgs: string[] = [];
+    if (vcapStd >= 400 && vpk > 300) {
+      msgs.push(`<strong>耐压提示：</strong> 当前输入下峰值已达 <strong>${vpk.toFixed(0)}V</strong>，一次侧滤波电容必须选 <strong>400V 及以上</strong>规格，并预留 ≥25% 裕量。`);
+    }
+    if (vr > 0.1 * vdc && loadMa > 0) {
+      msgs.push(`<strong>纹波偏大：</strong> 纹波 ${vr.toFixed(1)}V 已超过 V<sub>dc</sub> 的 10%，建议增大滤波电容（当前 ${capUf}µF）或减轻负载（当前 ${loadMa}mA）。`);
+    }
+    if (loadMa > 500 && capUf < 100) {
+      msgs.push(`<strong>容值偏小：</strong> ${loadMa}mA 负载配 ${capUf}µF 电容，纹波和电压跌落都会很大，一般每 100mA 负载至少配 220µF~470µF。`);
+    }
+    if (msgs.length) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = msgs.join('<br/>');
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset-vac]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      vacEl.value = btn.dataset.presetVac || '220';
+      updateAc();
+    });
+  });
+
+  [vacEl, vfEl, capEl, loadEl].forEach((el) => el.addEventListener('input', updateAc));
+  updateAc();
+</script>

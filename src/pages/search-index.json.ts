@@ -83,7 +83,7 @@ export const GET: APIRoute = async () => {
     }
 
     return {
-      url: `/topics/${topic.slug}`,
+      url: topic.externalUrl ?? `/topics/${topic.slug}`,
       title: topic.title,
       shortTitle: topic.shortTitle,
       categoryId: topic.categoryId,

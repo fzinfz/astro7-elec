@@ -16,36 +16,44 @@ export interface Topic {
   interactiveType: string; // e.g., "计算器", "对比仿真", "图鉴", "波形模拟"
   difficulty: '基础' | '进阶' | '实战';
   order: number;
+  externalUrl?: string; // 外部专题链接（存在时卡片/侧栏跳转站外）
 }
 
 export const CATEGORIES: Category[] = [
   {
     id: 'basics',
-    name: '基础参数与封装',
+    name: '基础',
     enName: 'BASICS & PACKAGES',
-    description: '线规载流、LED光电特性与常见功率/IC封装识别',
+    description: '线规载流、LED光电特性、封装识别与电池电量-电压曲线',
     accent: '#38bdf8', // cyan
   },
   {
     id: 'devices',
-    name: '功率器件与光耦',
+    name: '元件',
     enName: 'POWER & OPTO',
     description: 'MOSFET/IGBT选型对比、光耦隔离反馈与代换检测',
     accent: '#34d399', // emerald
   },
   {
     id: 'magnetics',
-    name: '电源拓扑与磁性元件',
+    name: '电源',
     enName: 'TOPOLOGY & MAGNETICS',
-    description: '变压器漏感励磁、RCD吸收尖峰与四大开关电源拓扑',
+    description: '变压器漏感励磁、RCD吸收尖峰、AC整流母线与开关电源拓扑',
     accent: '#fbbf24', // amber
   },
   {
     id: 'ics',
-    name: '经典芯片与反馈计算',
+    name: '芯片',
     enName: 'CLASSIC ICS & TOOLS',
     description: 'TL431基准稳压与555定时器互动参数计算与波形实验',
     accent: '#a78bfa', // violet
+  },
+  {
+    id: 'esp32',
+    name: 'ESP32',
+    enName: 'ESP32 & MCU GPIO',
+    description: 'ESP8266/ESP32 选型对比与 GPIO 开漏/推挽输出模式详解',
+    accent: '#fb7185', // rose
   },
 ];
 
@@ -84,6 +92,17 @@ export const TOPICS: Topic[] = [
     order: 3,
   },
   {
+    slug: 'battery-soc',
+    title: '常见电池电量 vs 电压曲线图鉴',
+    shortTitle: '电池电量-电压曲线',
+    categoryId: 'basics',
+    summary: '锂离子、磷酸铁锂、铅酸、镍氢、碱性电池的开路电压-电量（OCV-SOC）曲线，交互估算剩余电量并提示静置/带载测量要点。',
+    tags: ['OCV-SOC', '锂离子', '磷酸铁锂', '铅酸', '电量估算'],
+    interactiveType: '曲线图鉴 + SOC估算',
+    difficulty: '基础',
+    order: 4,
+  },
+  {
     slug: 'mos-vs-igbt',
     title: 'MOSFET vs IGBT 核心对比与选型',
     shortTitle: 'MOS vs IGBT',
@@ -92,7 +111,7 @@ export const TOPICS: Topic[] = [
     tags: ['Rds(on)', 'Vce(sat)', '拖尾电流', '选型'],
     interactiveType: '工况对比仿真',
     difficulty: '进阶',
-    order: 4,
+    order: 5,
   },
   {
     slug: 'el817-vs-tlp521',
@@ -103,7 +122,7 @@ export const TOPICS: Topic[] = [
     tags: ['CTR分档', '光耦隔离', '代换原则', '检测'],
     interactiveType: '参数对比 + CTR计算',
     difficulty: '实战',
-    order: 5,
+    order: 6,
   },
   {
     slug: 'transformer-magnetics',
@@ -114,7 +133,7 @@ export const TOPICS: Topic[] = [
     tags: ['Lm励磁', 'Lk漏感', '电桥测试', '尖峰'],
     interactiveType: '波形与能量模拟',
     difficulty: '进阶',
-    order: 6,
+    order: 7,
   },
   {
     slug: 'rcd-snubber',
@@ -125,7 +144,7 @@ export const TOPICS: Topic[] = [
     tags: ['钳位电压', '漏感吸收', '功率损耗', '维修'],
     interactiveType: '参数计算 + 波形图',
     difficulty: '实战',
-    order: 7,
+    order: 8,
   },
   {
     slug: 'topologies',
@@ -136,7 +155,30 @@ export const TOPICS: Topic[] = [
     tags: ['反激', '正激', '推挽', 'LLC谐振'],
     interactiveType: '拓扑切换图解',
     difficulty: '进阶',
-    order: 8,
+    order: 9,
+  },
+  {
+    slug: 'flyback-ice2a265',
+    title: '反激式开关电源 - ICE2A265',
+    shortTitle: 'ICE2A265 反激电源',
+    categoryId: 'magnetics',
+    summary: '外部互动专题：基于 ICE2A265 的反激式开关电源完整拆解与参数互动演示，由 flyback.relec.tech 提供。',
+    tags: ['ICE2A265', '反激式', '外部专题', '互动演示'],
+    interactiveType: '外部互动专题',
+    difficulty: '实战',
+    order: 10,
+    externalUrl: 'https://flyback.relec.tech/',
+  },
+  {
+    slug: 'ac-dc-rectify',
+    title: '220VAC 国标电压范围与整流 DC 互动计算器',
+    shortTitle: '220VAC 整流 DC 计算器',
+    categoryId: 'magnetics',
+    summary: '国标 GB/T 12325 供电电压偏差范围（220V +7%/-10%），互动计算桥式整流加电容滤波后的直流母线电压、纹波与电容耐压选型。',
+    tags: ['GB/T 12325', '桥式整流', '滤波电容', '纹波电压'],
+    interactiveType: '互动电压计算器',
+    difficulty: '实战',
+    order: 11,
   },
   {
     slug: 'tl431-calculator',
@@ -147,7 +189,7 @@ export const TOPICS: Topic[] = [
     tags: ['2.495V基准', '分压计算', 'E24匹配', '检测'],
     interactiveType: '双向互动计算器',
     difficulty: '实战',
-    order: 9,
+    order: 12,
   },
   {
     slug: '555-timer',
@@ -158,7 +200,29 @@ export const TOPICS: Topic[] = [
     tags: ['无稳态', '单稳态', '占空比', '动态波形'],
     interactiveType: '实时波形实验室',
     difficulty: '基础',
-    order: 10,
+    order: 13,
+  },
+  {
+    slug: 'esp8266-vs-esp32',
+    title: 'ESP8266 vs ESP32 选型对比',
+    shortTitle: 'ESP8266 vs ESP32',
+    categoryId: 'esp32',
+    summary: '从内核、内存、无线连接、片内外设、功耗与开发生态横向对比 ESP8266 与 ESP32，给出不同应用场景下的选型与替代建议。',
+    tags: ['ESP8266', 'ESP32', '选型对比', 'WiFi', '蓝牙'],
+    interactiveType: '参数对比表',
+    difficulty: '基础',
+    order: 14,
+  },
+  {
+    slug: 'open-drain-vs-push-pull',
+    title: '输出 Pin：开漏 vs 推挽输出模式详解',
+    shortTitle: '开漏 vs 推挽输出',
+    categoryId: 'esp32',
+    summary: '开漏（Open-Drain）与推挽（Push-Pull）输出级电路结构对比、电平转换与线与用法，结合 ESP32 GPIO 模式配置与上拉电阻选择。',
+    tags: ['开漏输出', '推挽输出', '上拉电阻', '电平转换', 'GPIO'],
+    interactiveType: '电路图解 + 对比',
+    difficulty: '进阶',
+    order: 15,
   },
 ];
 

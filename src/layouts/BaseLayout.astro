@@ -42,7 +42,19 @@ const {
 
         <div class="header-actions">
           <nav class="header-nav" aria-label="主导航">
-            <a href="/" class={`nav-pill ${activePath === '/' ? 'active' : ''}`}>主页目录</a>
+            <a
+              href="/"
+              class={`nav-pill ${activePath === '/' ? 'active' : ''}`}
+              aria-label="主页"
+              title="主页"
+              style="display: inline-flex; align-items: center;"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 10.5 12 3l9 7.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5 9.8V21h14V9.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M10 21v-6h4v6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
             {CATEGORIES.map((cat) => (
               <a href={`/#cat-${cat.id}`} class="nav-pill">{cat.name}</a>
             ))}
@@ -67,7 +79,7 @@ const {
     </main>
 
     <footer style="border-top: 1px solid var(--border-subtle); padding: 1.5rem 1.25rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
-      电子维修实验室 · 交互式硬件与开关电源教学手册 · 支持持续扩展新专题
+      电子维修实验室 · 交互式硬件与开关电源教学手册 · AI生成/数据未验证仅供参考
     </footer>
   </body>
 </html>

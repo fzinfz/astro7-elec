@@ -11,7 +11,7 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
         电子维修与开关电源<span style="color: var(--accent-cyan);">交互实验室</span>
       </h1>
       <p style="margin: 0 0 1.25rem; color: var(--text-secondary); max-width: 720px; font-size: 0.98rem;">
-        按“基础参数、功率器件、电源拓扑与磁性元件、经典芯片”四大板块分页整理。每个专题均配备实时参数计算器、波形/封装图解或万用表实战检测指南，版面已预留扩展槽位以随时接入更多维修专题。
+        按“基础、元件、电源、芯片、ESP32”五大板块分页整理。每个专题均配备实时参数计算器、波形/封装图解或万用表实战检测指南，可持续接入更多维修专题。
       </p>
 
       <div class="hero-controls">
@@ -23,7 +23,7 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
           <input
             id="topic-search"
             type="search"
-            placeholder="筛选主页卡片，或按 Enter 进行全站正文搜索（如 TL431、5000 Vrms、DPAK）..."
+            placeholder="筛选主页卡片 | 按 Enter 进行全站正文搜索"
             aria-label="搜索专题"
           />
           <button type="button" id="home-global-search-btn" class="btn btn-primary" style="padding: 0.28rem 0.65rem; font-size: 0.78rem; white-space: nowrap;">
@@ -67,8 +67,10 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
           <div class="topic-grid">
             {items.map((topic) => (
               <a
-                href={`/topics/${topic.slug}`}
+                href={topic.externalUrl ?? `/topics/${topic.slug}`}
                 class="topic-card"
+                target={topic.externalUrl ? '_blank' : undefined}
+                rel={topic.externalUrl ? 'noopener noreferrer' : undefined}
                 data-search={`${topic.title} ${topic.shortTitle} ${topic.summary} ${topic.tags.join(' ')}`.toLowerCase()}
               >
                 <div class="topic-card-top">
@@ -86,15 +88,6 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
                 </div>
               </a>
             ))}
-
-            <!-- 预留扩展槽位：后续新增专题自动填充，或保留为扩展提示 -->
-            <div class="topic-card topic-card-slot" aria-label="预留扩展专题槽位">
-              <div class="slot-icon">+</div>
-              <div style="font-weight: 600; font-size: 0.92rem; color: var(--text-secondary);">预留扩展页面</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted); text-align: center; max-width: 220px;">
-                在 <code style="color: var(--accent-cyan);">src/data/topics.ts</code> 注册新专题并新建页面即可自动挂载到此分类。
-              </div>
-            </div>
           </div>
         </section>
       );
@@ -239,33 +232,6 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
     color: var(--text-muted);
     border: 1px solid var(--border-subtle);
   }
-
-  .topic-card-slot {
-    border-style: dashed;
-    border-color: var(--border-subtle);
-    background: rgba(13, 20, 36, 0.45);
-    align-items: center;
-    justify-content: center;
-    min-height: 170px;
-    cursor: default;
-  }
-
-  .topic-card-slot:hover {
-    transform: none;
-    border-color: var(--border-strong);
-    box-shadow: none;
-  }
-
-  .slot-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px dashed var(--border-strong);
-    display: grid;
-    place-items: center;
-    font-size: 1.2rem;
-    color: var(--text-muted);
-  }
 </style>
 
 <script>
@@ -284,7 +250,6 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
       const catId = sec.dataset.category || '';
       const catMatch = activeCat === 'all' || activeCat === catId;
       const cards = Array.from(sec.querySelectorAll<HTMLElement>('.topic-card[data-search]'));
-      const slot = sec.querySelector<HTMLElement>('.topic-card-slot');
 
       let secVisible = 0;
       cards.forEach((card) => {
@@ -297,9 +262,6 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
         }
       });
 
-      if (slot) {
-        slot.style.display = catMatch && !q ? 'flex' : 'none';
-      }
       sec.style.display = catMatch && (secVisible > 0 || !q) ? 'block' : 'none';
     });
 

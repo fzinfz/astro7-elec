@@ -1,0 +1,396 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="battery-soc">
+  <!-- 交互曲线 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">电量 vs 电压（OCV-SOC）互动曲线</h2>
+      <span class="badge badge-cyan">点选电池体系 → 输入电压 → 估算电量</span>
+    </div>
+
+    <div class="seg-group" id="bat-chem" role="tablist" aria-label="电池体系选择" style="margin-bottom: 1rem;">
+      <button class="seg-btn active" data-chem="liion" type="button">锂离子 3.7V</button>
+      <button class="seg-btn" data-chem="lfp" type="button">磷酸铁锂 3.2V</button>
+      <button class="seg-btn" data-chem="pb" type="button">铅酸 12V</button>
+      <button class="seg-btn" data-chem="nimh" type="button">镍氢 1.2V</button>
+      <button class="seg-btn" data-chem="alkaline" type="button">碱性 1.5V</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="field">
+            <label for="bat-v">当前电压（单体/整组 V）</label>
+            <input id="bat-v" class="input" type="number" step="0.01" value="3.85" />
+          </div>
+          <div class="field">
+            <label for="bat-slider">快速拖动</label>
+            <input id="bat-slider" type="range" min="3" max="4.2" step="0.01" value="3.85" style="width: 100%; accent-color: var(--accent-cyan); margin-top: 0.5rem;" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">估算剩余电量</div>
+            <div class="kpi-value" id="bat-res-soc" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub">基于开路电压（OCV）线性插值</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">状态判断</div>
+            <div class="kpi-value" id="bat-res-state" style="color: var(--accent-emerald); font-size: 1.15rem;">—</div>
+            <div class="kpi-sub" id="bat-res-state-sub">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">满电 / 截止电压</div>
+            <div class="kpi-value" id="bat-res-range" style="color: var(--accent-amber); font-size: 1.15rem;">—</div>
+            <div class="kpi-sub" id="bat-res-nominal">—</div>
+          </div>
+        </div>
+
+        <div id="bat-warn" class="callout callout-amber" style="display: none;"></div>
+      </div>
+
+      <div class="scope-box">
+        <svg id="bat-curve-svg" viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- axes -->
+          <line x1="46" y1="210" x2="400" y2="210" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="46" y1="210" x2="46" y2="26" stroke="#64748b" stroke-width="1.5"/>
+          <text x="223" y="238" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">电量 SOC (%)</text>
+          <text x="16" y="118" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace" transform="rotate(-90 16 118)">电压 (V)</text>
+          <!-- x ticks -->
+          <text x="46" y="226" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">0</text>
+          <text x="134" y="226" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">25</text>
+          <text x="223" y="226" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">50</text>
+          <text x="311" y="226" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">75</text>
+          <text x="400" y="226" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">100</text>
+          <!-- y ticks -->
+          <text x="40" y="213" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace" id="bat-y0">—</text>
+          <text x="40" y="118" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace" id="bat-y1">—</text>
+          <text x="40" y="30" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace" id="bat-y2">—</text>
+          <polyline id="bat-curve" points="" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle id="bat-marker" cx="-10" cy="-10" r="5.5" fill="#fb7185" stroke="#fff" stroke-width="1.5"/>
+          <line id="bat-marker-vline" x1="0" y1="0" x2="0" y2="0" stroke="#fb7185" stroke-width="1" stroke-dasharray="3 3"/>
+          <text id="bat-marker-label" x="0" y="0" fill="#fb7185" font-size="10" font-family="monospace"></text>
+          <text x="223" y="252" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="monospace" id="bat-curve-note">曲线为典型静置开路电压，仅供参考</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 体系对照 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">常见电池体系关键电压对照</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>体系</th>
+            <th>标称电压</th>
+            <th>满电（静置）</th>
+            <th>放电截止</th>
+            <th>电压法测 SOC</th>
+            <th>典型场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>锂离子 Li-ion</strong></td>
+            <td class="mono">3.7 V</td>
+            <td class="mono">4.20 V</td>
+            <td class="mono">3.00 V</td>
+            <td>较准（中段斜率平缓但仍可分档）</td>
+            <td>手机、充电宝、18650、工具电池</td>
+          </tr>
+          <tr>
+            <td><strong>磷酸铁锂 LiFePO4</strong></td>
+            <td class="mono">3.2 V</td>
+            <td class="mono">3.65 V</td>
+            <td class="mono">2.50 V</td>
+            <td>20%~90% 平台区误差大，建议库仑计</td>
+            <td>储能、电动车、户外电源</td>
+          </tr>
+          <tr>
+            <td><strong>铅酸（12V 组）</strong></td>
+            <td class="mono">12 V（2V/格）</td>
+            <td class="mono">12.9 V</td>
+            <td class="mono">10.5 V</td>
+            <td>必须静置测量，带载读数偏低</td>
+            <td>汽车电瓶、UPS、电动两轮车</td>
+          </tr>
+          <tr>
+            <td><strong>镍氢 NiMH</strong></td>
+            <td class="mono">1.2 V</td>
+            <td class="mono">1.40 V</td>
+            <td class="mono">1.00 V</td>
+            <td>平台极平，电压法几乎无效</td>
+            <td>五号/七号充电电池、老数码设备</td>
+          </tr>
+          <tr>
+            <td><strong>碱性（一次性）</strong></td>
+            <td class="mono">1.5 V</td>
+            <td class="mono">1.60 V</td>
+            <td class="mono">0.90 V</td>
+            <td>随放电近似线性下降，可粗估</td>
+            <td>遥控器、钟表、鼠标、玩具</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 测量要点 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">电压法估电量的测量要点</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout">
+        <strong>先静置再测量：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>充/放电结束后静置 <strong>30 分钟以上</strong>，待端电压稳定（OCV）再测。</li>
+          <li>带载电压比开路电压低 0.1V~0.5V（视电流与内阻），直接判电量必然偏低。</li>
+          <li>内阻增大的老化电池，带载压降更大，需结合内阻/容量测试综合判断。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>平台区陷阱：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>磷酸铁锂 20%~90% 电压几乎不变（3.2~3.35V），测电压估电量误差可达 ±30%。</li>
+          <li>镍氢 80% 以下全程 ~1.2V 平台，只能靠 <strong>-ΔV 判满</strong>（充电器方案）。</li>
+          <li>锂电池 20% 以下电压陡降，此时电压法反而更灵敏。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-rose">
+        <strong>安全红线：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>锂离子 <strong>&lt; 2.5V</strong> 视为过放，可能永久损伤、鼓包，再充电有风险。</li>
+          <li>铅酸 <strong>&lt; 10.5V（12V 组）</strong> 放置会硫化，尽快补电。</li>
+          <li>维修测量整组电池时注意高压串联组（如 48V/60V 电池包），表笔量程先确认。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  interface Chem {
+    id: string;
+    name: string;
+    nominal: string;
+    full: number;
+    cutoff: number;
+    points: [number, number][]; // [电压, SOC%]
+    advice: string;
+  }
+
+  const CHEMS: Chem[] = [
+    {
+      id: 'liion',
+      name: '锂离子',
+      nominal: '标称 3.7V',
+      full: 4.2,
+      cutoff: 3.0,
+      points: [
+        [3.0, 0], [3.4, 5], [3.55, 10], [3.68, 20], [3.74, 30], [3.78, 40],
+        [3.82, 50], [3.87, 60], [3.92, 70], [3.98, 80], [4.06, 90], [4.2, 100],
+      ],
+      advice: '锂离子电压-SOC 曲线中段平缓、两端陡峭，3.7V 附近约 30%~60%。',
+    },
+    {
+      id: 'lfp',
+      name: '磷酸铁锂',
+      nominal: '标称 3.2V',
+      full: 3.65,
+      cutoff: 2.5,
+      points: [
+        [2.5, 0], [3.0, 5], [3.15, 10], [3.22, 20], [3.26, 30], [3.28, 40],
+        [3.29, 50], [3.3, 60], [3.32, 70], [3.35, 80], [3.4, 90], [3.65, 100],
+      ],
+      advice: '磷酸铁锂 20%~90% 为平坦平台（≈3.2~3.35V），电压法误差大。',
+    },
+    {
+      id: 'pb',
+      name: '铅酸 12V',
+      nominal: '12V 组（6 格）',
+      full: 12.9,
+      cutoff: 10.5,
+      points: [
+        [10.5, 0], [11.6, 10], [11.8, 20], [11.95, 30], [12.05, 40], [12.15, 50],
+        [12.3, 60], [12.45, 70], [12.6, 80], [12.75, 90], [12.9, 100],
+      ],
+      advice: '铅酸静置电压才可信；12.0V 约剩 40%，10.5V 为放电截止。',
+    },
+    {
+      id: 'nimh',
+      name: '镍氢',
+      nominal: '标称 1.2V',
+      full: 1.45,
+      cutoff: 1.0,
+      points: [
+        [1.0, 0], [1.1, 10], [1.15, 20], [1.18, 30], [1.2, 40], [1.23, 50],
+        [1.26, 60], [1.3, 70], [1.35, 80], [1.4, 90], [1.45, 100],
+      ],
+      advice: '镍氢平台极平（1.2V 上下），电压法几乎无效，充满检测用 -ΔV/温度拐点。',
+    },
+    {
+      id: 'alkaline',
+      name: '碱性 1.5V',
+      nominal: '标称 1.5V',
+      full: 1.6,
+      cutoff: 0.9,
+      points: [
+        [0.9, 0], [1.1, 10], [1.15, 20], [1.2, 30], [1.25, 40], [1.3, 50],
+        [1.35, 60], [1.4, 70], [1.45, 80], [1.5, 90], [1.6, 100],
+      ],
+      advice: '碱性一次性电池电压随电量近似线性下降，1.2V 约剩 30%~40%。',
+    },
+  ];
+
+  const chemGroup = document.getElementById('bat-chem')!;
+  const vEl = document.getElementById('bat-v') as HTMLInputElement;
+  const sliderEl = document.getElementById('bat-slider') as HTMLInputElement;
+  const socEl = document.getElementById('bat-res-soc')!;
+  const stateEl = document.getElementById('bat-res-state')!;
+  const stateSubEl = document.getElementById('bat-res-state-sub')!;
+  const rangeEl = document.getElementById('bat-res-range')!;
+  const nominalEl = document.getElementById('bat-res-nominal')!;
+  const warnEl = document.getElementById('bat-warn')!;
+  const curveEl = document.getElementById('bat-curve')!;
+  const markerEl = document.getElementById('bat-marker')!;
+  const vlineEl = document.getElementById('bat-marker-vline')!;
+  const labelEl = document.getElementById('bat-marker-label')!;
+  const y0El = document.getElementById('bat-y0')!;
+  const y1El = document.getElementById('bat-y1')!;
+  const y2El = document.getElementById('bat-y2')!;
+  const noteEl = document.getElementById('bat-curve-note')!;
+
+  let chem = CHEMS[0];
+
+  function socFromVoltage(v: number): number {
+    const pts = chem.points;
+    if (v <= pts[0][0]) return 0;
+    if (v >= pts[pts.length - 1][0]) return 100;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [v0, s0] = pts[i];
+      const [v1, s1] = pts[i + 1];
+      if (v >= v0 && v <= v1) {
+        return s0 + ((v - v0) / (v1 - v0)) * (s1 - s0);
+      }
+    }
+    return 0;
+  }
+
+  function mapX(soc: number): number {
+    return 46 + (soc / 100) * 354;
+  }
+
+  function mapY(v: number): number {
+    const [vmin, vmax] = [chem.points[0][0], chem.points[chem.points.length - 1][0]];
+    return 210 - ((v - vmin) / (vmax - vmin)) * 184;
+  }
+
+  function updateBat() {
+    const v = Number(vEl.value);
+    if (!Number.isFinite(v)) return;
+    const soc = socFromVoltage(v);
+
+    socEl.textContent = `${soc.toFixed(0)} %`;
+    rangeEl.textContent = `${chem.full.toFixed(2)} / ${chem.cutoff.toFixed(2)} V`;
+    nominalEl.textContent = chem.advice;
+
+    let state = '正常';
+    let color = 'var(--accent-emerald)';
+    let sub = '可正常使用';
+    if (soc >= 80) {
+      state = '电量充足';
+      sub = '接近或处于满电区间';
+    } else if (soc >= 50) {
+      state = '电量正常';
+    } else if (soc >= 20) {
+      state = '电量偏低';
+      color = 'var(--accent-amber)';
+      sub = '建议尽快补电';
+    } else if (soc >= 5) {
+      state = '电量不足';
+      color = 'var(--accent-amber)';
+      sub = chem.id === 'alkaline' ? '一次性电池建议更换' : '请立即充电';
+    } else {
+      state = '接近截止';
+      color = 'var(--accent-rose)';
+      sub = '继续放电将损伤电池/设备已近关机';
+    }
+    stateEl.textContent = state;
+    stateEl.style.color = color;
+    stateSubEl.textContent = sub;
+
+    // 曲线与标记
+    const ptsStr = chem.points.map(([pv, ps]) => `${mapX(ps).toFixed(1)},${mapY(pv).toFixed(1)}`).join(' ');
+    curveEl.setAttribute('points', ptsStr);
+
+    const [vmin, vmax] = [chem.points[0][0], chem.points[chem.points.length - 1][0]];
+    y0El.textContent = vmin.toFixed(2);
+    y1El.textContent = ((vmin + vmax) / 2).toFixed(2);
+    y2El.textContent = vmax.toFixed(2);
+
+    const clampV = Math.min(Math.max(v, vmin), vmax);
+    const mx = mapX(socFromVoltage(clampV));
+    const my = mapY(clampV);
+    markerEl.setAttribute('cx', mx.toFixed(1));
+    markerEl.setAttribute('cy', my.toFixed(1));
+    vlineEl.setAttribute('x1', mx.toFixed(1));
+    vlineEl.setAttribute('y1', my.toFixed(1));
+    vlineEl.setAttribute('x2', mx.toFixed(1));
+    vlineEl.setAttribute('y2', '210');
+    labelEl.setAttribute('x', Math.min(mx + 8, 340).toFixed(1));
+    labelEl.setAttribute('y', Math.max(my - 10, 20).toFixed(1));
+    labelEl.textContent = `${clampV.toFixed(2)}V → ${soc.toFixed(0)}%`;
+
+    if (v < chem.cutoff) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = `<strong>低于截止电压：</strong> ${v.toFixed(2)}V 已低于 ${chem.name} 放电截止 ${chem.cutoff}V，${
+        chem.id === 'alkaline' ? '电池基本耗尽，请更换新电池。' : '继续放电会造成永久损伤，请立即停止放电并补电。'
+      }`;
+    } else if (chem.id === 'lfp' && soc > 15 && soc < 85) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = '<strong>平台区提示：</strong> 磷酸铁锂在 20%~90% 之间电压几乎不变，此时电压法估算误差很大，精确电量请用库仑计或带 SOC 芯片。';
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
+
+  chemGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    chem = CHEMS.find((c) => c.id === btn.dataset.chem) ?? CHEMS[0];
+    chemGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const [vmin, vmax] = [chem.points[0][0], chem.points[chem.points.length - 1][0]];
+    sliderEl.min = String(vmin);
+    sliderEl.max = String(vmax);
+    const mid = chem.points[Math.floor(chem.points.length / 2)][0];
+    vEl.value = String(mid);
+    sliderEl.value = String(mid);
+    updateBat();
+  });
+
+  vEl.addEventListener('input', () => {
+    sliderEl.value = vEl.value;
+    updateBat();
+  });
+
+  sliderEl.addEventListener('input', () => {
+    vEl.value = sliderEl.value;
+    updateBat();
+  });
+
+  updateBat();
+</script>

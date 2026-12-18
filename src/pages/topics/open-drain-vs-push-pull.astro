@@ -1,0 +1,380 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="open-drain-vs-push-pull">
+  <!-- 输出级图解 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">输出级电路图解（切换查看）</h2>
+      <span class="badge badge-rose">Open-Drain vs Push-Pull</span>
+    </div>
+
+    <div class="seg-group" id="od-mode" role="tablist" aria-label="输出级模式切换" style="margin-bottom: 1rem;">
+      <button class="seg-btn active" data-mode="pushpull" type="button">推挽输出级</button>
+      <button class="seg-btn" data-mode="opendrain" type="button">开漏输出级</button>
+      <button class="seg-btn" data-mode="wireand" type="button">线与 / 电平转换</button>
+    </div>
+
+    <!-- 推挽 -->
+    <div class="scope-box od-view" data-view="pushpull">
+      <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+        <text x="210" y="20" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">推挽（Push-Pull）：高/低电平均为主动驱动</text>
+
+        <!-- VCC -->
+        <line x1="90" y1="42" x2="330" y2="42" stroke="#34d399" stroke-width="2.5"/>
+        <text x="84" y="38" fill="#34d399" font-size="11" font-family="monospace">VCC</text>
+
+        <!-- P-MOS -->
+        <rect x="188" y="52" width="44" height="34" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+        <text x="210" y="73" fill="#34d399" font-size="11" text-anchor="middle" font-family="monospace">P管</text>
+        <line x1="210" y1="42" x2="210" y2="52" stroke="#34d399" stroke-width="2"/>
+
+        <!-- N-MOS -->
+        <rect x="188" y="146" width="44" height="34" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+        <text x="210" y="167" fill="#fb7185" font-size="11" text-anchor="middle" font-family="monospace">N管</text>
+        <line x1="210" y1="180" x2="210" y2="200" stroke="#fb7185" stroke-width="2"/>
+
+        <!-- GND -->
+        <line x1="90" y1="200" x2="330" y2="200" stroke="#64748b" stroke-width="2.5"/>
+        <text x="84" y="204" fill="#64748b" font-size="11" font-family="monospace">GND</text>
+
+        <!-- output node -->
+        <line x1="210" y1="86" x2="210" y2="128" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="210" y1="128" x2="210" y2="146" stroke="#fbbf24" stroke-width="2.5"/>
+        <line x1="210" y1="128" x2="320" y2="128" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="210" cy="128" r="4" fill="#fbbf24"/>
+        <text x="324" y="124" fill="#fbbf24" font-size="11" font-family="monospace">OUT</text>
+
+        <!-- gate drive -->
+        <rect x="60" y="106" width="70" height="44" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="95" y="126" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">GPIO</text>
+        <text x="95" y="140" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">驱动</text>
+        <line x1="130" y1="128" x2="188" y2="128" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <text x="210" y="228" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">输出高 = P管导通（强上拉）；输出低 = N管导通（强下拉）</text>
+      </svg>
+    </div>
+
+    <!-- 开漏 -->
+    <div class="scope-box od-view" data-view="opendrain" style="display: none;">
+      <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+        <text x="210" y="20" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">开漏（Open-Drain）：高电平靠外部上拉</text>
+
+        <!-- VCC -->
+        <line x1="90" y1="42" x2="330" y2="42" stroke="#34d399" stroke-width="2.5"/>
+        <text x="84" y="38" fill="#34d399" font-size="11" font-family="monospace">VCC</text>
+
+        <!-- pull-up resistor -->
+        <rect x="198" y="52" width="24" height="44" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+        <text x="232" y="78" fill="#fbbf24" font-size="11" font-family="monospace">R上拉</text>
+        <line x1="210" y1="42" x2="210" y2="52" stroke="#34d399" stroke-width="2"/>
+        <line x1="210" y1="96" x2="210" y2="128" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- N-MOS -->
+        <rect x="188" y="146" width="44" height="34" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+        <text x="210" y="167" fill="#fb7185" font-size="11" text-anchor="middle" font-family="monospace">N管</text>
+        <line x1="210" y1="128" x2="210" y2="146" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="210" y1="180" x2="210" y2="200" stroke="#fb7185" stroke-width="2"/>
+
+        <!-- GND -->
+        <line x1="90" y1="200" x2="330" y2="200" stroke="#64748b" stroke-width="2.5"/>
+        <text x="84" y="204" fill="#64748b" font-size="11" font-family="monospace">GND</text>
+
+        <!-- output -->
+        <line x1="210" y1="128" x2="320" y2="128" stroke="#fbbf24" stroke-width="2.5"/>
+        <circle cx="210" cy="128" r="4" fill="#fbbf24"/>
+        <text x="324" y="124" fill="#fbbf24" font-size="11" font-family="monospace">OUT</text>
+
+        <!-- gate drive -->
+        <rect x="60" y="106" width="70" height="44" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="95" y="126" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">GPIO</text>
+        <text x="95" y="140" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">驱动</text>
+        <line x1="130" y1="128" x2="188" y2="128" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <text x="210" y="228" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">输出低 = N管导通拉到地；输出高 = N管截止，由 R上拉 缓慢拉到 VCC</text>
+      </svg>
+    </div>
+
+    <!-- 线与 / 电平转换 -->
+    <div class="scope-box od-view" data-view="wireand" style="display: none;">
+      <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+        <text x="210" y="20" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">线与（Wire-AND）与电平转换（I2C 典型接法）</text>
+
+        <!-- 5V rail -->
+        <line x1="60" y1="42" x2="360" y2="42" stroke="#fb7185" stroke-width="2.5"/>
+        <text x="54" y="38" fill="#fb7185" font-size="11" font-family="monospace">5V</text>
+
+        <!-- pull-up -->
+        <rect x="198" y="52" width="24" height="40" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+        <text x="232" y="76" fill="#fbbf24" font-size="11" font-family="monospace">R上拉</text>
+        <line x1="210" y1="42" x2="210" y2="52" stroke="#fb7185" stroke-width="2"/>
+        <line x1="210" y1="92" x2="210" y2="128" stroke="#94a3b8" stroke-width="2"/>
+
+        <!-- shared bus -->
+        <line x1="120" y1="128" x2="320" y2="128" stroke="#fbbf24" stroke-width="2.5"/>
+        <text x="324" y="124" fill="#fbbf24" font-size="11" font-family="monospace">SDA</text>
+
+        <!-- open-drain driver 1 -->
+        <rect x="98" y="146" width="44" height="30" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+        <text x="120" y="165" fill="#34d399" font-size="10" text-anchor="middle" font-family="monospace">MCU-A</text>
+        <line x1="120" y1="128" x2="120" y2="146" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="120" y1="176" x2="120" y2="200" stroke="#94a3b8" stroke-width="2"/>
+        <text x="120" y="216" fill="#34d399" font-size="9" text-anchor="middle" font-family="monospace">开漏(3.3V)</text>
+
+        <!-- open-drain driver 2 -->
+        <rect x="278" y="146" width="44" height="30" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+        <text x="300" y="165" fill="#a78bfa" font-size="10" text-anchor="middle" font-family="monospace">MCU-B</text>
+        <line x1="300" y1="128" x2="300" y2="146" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="300" y1="176" x2="300" y2="200" stroke="#94a3b8" stroke-width="2"/>
+        <text x="300" y="216" fill="#a78bfa" font-size="9" text-anchor="middle" font-family="monospace">开漏(5V耐受)</text>
+
+        <!-- GND -->
+        <line x1="60" y1="200" x2="360" y2="200" stroke="#64748b" stroke-width="2.5"/>
+        <text x="54" y="204" fill="#64748b" font-size="11" font-family="monospace">GND</text>
+
+        <text x="210" y="238" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">任一器件拉低 → 总线为低（线与）；全部释放 → 总线被上拉到 5V（天然电平转换）</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 对比表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">开漏 vs 推挽核心对比</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th>推挽 Push-Pull</th>
+            <th>开漏 Open-Drain</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>高电平来源</strong></td>
+            <td>P 管主动拉到 VCC（低阻强驱动）</td>
+            <td>外部上拉电阻被动拉高（RC 充电）</td>
+          </tr>
+          <tr>
+            <td><strong>低电平来源</strong></td>
+            <td>N 管主动拉到 GND</td>
+            <td>N 管主动拉到 GND（同推挽）</td>
+          </tr>
+          <tr>
+            <td><strong>上升沿速度</strong></td>
+            <td>快（由管子驱动能力决定）</td>
+            <td>慢（由 R上拉 × 总线电容 决定）</td>
+          </tr>
+          <tr>
+            <td><strong>电平转换</strong></td>
+            <td>需专用电平转换芯片/电路</td>
+            <td>天然支持：上拉到目标电压即可</td>
+          </tr>
+          <tr>
+            <td><strong>线与（多驱动共享）</strong></td>
+            <td>禁止！两输出一高一低会短路烧 IO</td>
+            <td>天然支持（I2C SDA/SCL、共享中断线）</td>
+          </tr>
+          <tr>
+            <td><strong>静态功耗</strong></td>
+            <td>输出稳定后几乎不耗电</td>
+            <td>输出低电平时 VCC 流过上拉电阻耗电</td>
+          </tr>
+          <tr>
+            <td><strong>典型应用</strong></td>
+            <td>SPI、PWM、LED/继电器驱动、普通 GPIO</td>
+            <td>I2C 总线、复位/中断/使能线、5V 器件接口</td>
+          </tr>
+          <tr>
+            <td><strong>悬空风险</strong></td>
+            <td>输出始终有确定电平</td>
+            <td>漏接上拉时输出高电平浮空（易受干扰误触发）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 上拉电阻计算 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">开漏上拉电阻互动计算（I2C 场景）</h2>
+      <span class="badge badge-amber">Rp_min ~ Rp_max</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="field">
+            <label for="od-vcc">总线电压 V<sub>CC</sub> (V)</label>
+            <input id="od-vcc" class="input" type="number" step="0.1" min="1" value="3.3" />
+          </div>
+          <div class="field">
+            <label for="od-iol">灌电流能力 I<sub>OL</sub> (mA)</label>
+            <input id="od-iol" class="input" type="number" step="0.1" min="0.1" value="3" />
+          </div>
+          <div class="field">
+            <label for="od-cb">总线电容 C<sub>b</sub> (pF)</label>
+            <input id="od-cb" class="input" type="number" step="10" min="1" value="100" />
+          </div>
+          <div class="field">
+            <label for="od-tr">允许上升时间 t<sub>r</sub> (ns)</label>
+            <input id="od-tr" class="input" type="number" step="50" min="20" value="300" />
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">R<sub>p</sub> 下限（驱动能力）</div>
+            <div class="kpi-value" id="od-res-min" style="color: var(--accent-rose);">—</div>
+            <div class="kpi-sub">(V<sub>CC</sub> − 0.4V) / I<sub>OL</sub></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">R<sub>p</sub> 上限（上升沿）</div>
+            <div class="kpi-value" id="od-res-max" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub">t<sub>r</sub> / (0.8473 × C<sub>b</sub>)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">常用推荐值</div>
+            <div class="kpi-value" id="od-res-pick" style="color: var(--accent-emerald);">—</div>
+            <div class="kpi-sub">取区间内 E24 标准值（4.7kΩ 最常见）</div>
+          </div>
+        </div>
+
+        <div id="od-warn" class="callout callout-amber" style="display: none;"></div>
+      </div>
+
+      <div class="callout">
+        <strong>选型口诀：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>上拉太小 → 灌电流超限、低电平抬高（V<sub>OL</sub> 不合格）、功耗大。</li>
+          <li>上拉太大 → 上升沿变缓，高速 I2C（400kHz）通信失败、波形圆头。</li>
+          <li>经验值：<strong>标准模式 100kHz 用 4.7k~10kΩ</strong>，<strong>快速模式 400kHz 用 2.2k~4.7kΩ</strong>，总线长/电容大时适当减小。</li>
+          <li>ESP32 内部上拉约 45kΩ（弱），只能做闲置默认电平，I2C 必须外挂上拉。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESP32 配置与维修 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">ESP32 GPIO 模式配置与维修提示</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-emerald">
+        <strong>代码配置：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>Arduino：<span class="mono">pinMode(pin, OUTPUT)</span> 推挽；<span class="mono">pinMode(pin, OUTPUT_OPEN_DRAIN)</span> 开漏。</li>
+          <li>ESP-IDF：<span class="mono">gpio_set_direction</span> + <span class="mono">GPIO_MODE_DEF_OD</span> 标志位。</li>
+          <li>开漏模式输出“高”实为释放总线，<span class="mono">digitalWrite(pin, HIGH)</span> = 悬空靠上拉。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>设计易错点：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>两个推挽输出直连（一高一低）= 电源对地短路，瞬间烧 IO，绝对禁止。</li>
+          <li>开漏忘接上拉 → 电平浮空，读到随机 0/1，表现为“偶发误动作”。</li>
+          <li>电平转换方向：开漏 + 上拉到 5V 只能把信号<strong>抬到 5V</strong>，输入侧仍要确认器件是否 5V 耐受。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-rose">
+        <strong>维修检测：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>万用表测开漏脚：输出低应为 0V，输出高应接近上拉电压；若高电平偏低，查上拉是否虚焊/阻值变大。</li>
+          <li>I2C 无应答：先测 SDA/SCL 静态电平是否被卡在低（器件拉死/短路），再查上拉电阻。</li>
+          <li>IO 发烫且电平异常：多为推挽对撞或外部 5V 灌入，芯片已部分损坏，需更换模组。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const modeGroup = document.getElementById('od-mode')!;
+  const views = Array.from(document.querySelectorAll<HTMLElement>('.od-view'));
+
+  modeGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    const mode = btn.dataset.mode;
+    modeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    views.forEach((v) => {
+      v.style.display = v.dataset.view === mode ? 'block' : 'none';
+    });
+  });
+
+  // 上拉电阻计算
+  const vccEl = document.getElementById('od-vcc') as HTMLInputElement;
+  const iolEl = document.getElementById('od-iol') as HTMLInputElement;
+  const cbEl = document.getElementById('od-cb') as HTMLInputElement;
+  const trEl = document.getElementById('od-tr') as HTMLInputElement;
+  const resMin = document.getElementById('od-res-min')!;
+  const resMax = document.getElementById('od-res-max')!;
+  const resPick = document.getElementById('od-res-pick')!;
+  const odWarn = document.getElementById('od-warn')!;
+
+  const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+
+  function fmtR(ohms: number): string {
+    if (ohms >= 1e6) return `${(ohms / 1e6).toFixed(2)} MΩ`;
+    if (ohms >= 1e3) return `${(ohms / 1e3).toFixed(2)} kΩ`;
+    return `${ohms.toFixed(1)} Ω`;
+  }
+
+  function nearestE24(val: number): number {
+    if (val <= 0) return 0;
+    const exp = Math.floor(Math.log10(val)) - 1;
+    const base = Math.pow(10, exp);
+    let best = E24[0] * base;
+    let diff = Math.abs(val - best);
+    for (const m of [...E24, 100]) {
+      const cand = m * base;
+      if (Math.abs(val - cand) < diff) {
+        diff = Math.abs(val - cand);
+        best = cand;
+      }
+    }
+    return best;
+  }
+
+  function updateOd() {
+    const vcc = Math.max(0.5, Number(vccEl.value) || 3.3);
+    const iolMa = Math.max(0.05, Number(iolEl.value) || 3);
+    const cbPf = Math.max(1, Number(cbEl.value) || 100);
+    const trNs = Math.max(5, Number(trEl.value) || 300);
+
+    const rpMin = (vcc - 0.4) / (iolMa / 1000);
+    const rpMax = (trNs * 1e-9) / (0.8473 * cbPf * 1e-12);
+
+    resMin.textContent = fmtR(rpMin);
+    resMax.textContent = fmtR(rpMax);
+
+    if (rpMax <= rpMin) {
+      resPick.textContent = '无解';
+      odWarn.style.display = 'block';
+      odWarn.innerHTML = `<strong>参数冲突：</strong> R<sub>p</sub> 上限 ${fmtR(rpMax)} 已小于下限 ${fmtR(rpMin)}，无法同时满足驱动能力与上升沿。可增大 I<sub>OL</sub>（换强驱动器件）、减小 C<sub>b</sub>（缩短走线），或放宽 t<sub>r</sub>。`;
+    } else {
+      const pick = nearestE24(Math.sqrt(rpMin * rpMax));
+      resPick.textContent = fmtR(pick);
+      if (pick < rpMin || pick > rpMax) {
+        odWarn.style.display = 'block';
+        odWarn.innerHTML = `<strong>注意：</strong> 区间很窄（${fmtR(rpMin)} ~ ${fmtR(rpMax)}），E24 标准值 ${fmtR(pick)} 仅近似可用，建议实测波形确认。`;
+      } else {
+        odWarn.style.display = 'block';
+        odWarn.innerHTML = `<strong>可选区间：</strong> ${fmtR(rpMin)} ~ ${fmtR(rpMax)}，推荐 <strong>${fmtR(pick)}</strong>（E24 标准值）。低电平功耗 ≈ ${((vcc / (pick / 1000)) * (vcc / (pick / 1000)) * (pick / 1000)).toFixed(2)}mW 量级，可忽略。`;
+      }
+    }
+  }
+
+  [vccEl, iolEl, cbEl, trEl].forEach((el) => el.addEventListener('input', updateOd));
+  updateOd();
+</script>

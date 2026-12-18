@@ -26,8 +26,10 @@ const { prev, next } = getTopicNeighbors(slug);
           <div class="sidebar-cat">{cat.name}</div>
           {getTopicsByCategory(cat.id).map((item) => (
             <a
-              href={`/topics/${item.slug}`}
+              href={item.externalUrl ?? `/topics/${item.slug}`}
               class={`sidebar-link ${item.slug === slug ? 'active' : ''}`}
+              target={item.externalUrl ? '_blank' : undefined}
+              rel={item.externalUrl ? 'noopener noreferrer' : undefined}
             >
               <span>{item.shortTitle}</span>
               <span class="mono" style="font-size: 0.72rem; opacity: 0.65;">#{item.order}</span>
@@ -63,7 +65,12 @@ const { prev, next } = getTopicNeighbors(slug);
 
       <nav class="topic-pager" aria-label="上下篇切换">
         {prev ? (
-          <a href={`/topics/${prev.slug}`} class="pager-card">
+          <a
+            href={prev.externalUrl ?? `/topics/${prev.slug}`}
+            class="pager-card"
+            target={prev.externalUrl ? '_blank' : undefined}
+            rel={prev.externalUrl ? 'noopener noreferrer' : undefined}
+          >
             <div style="font-size: 0.75rem; color: var(--text-muted);">← 上一专题</div>
             <div style="font-weight: 600; margin-top: 0.2rem;">{prev.shortTitle}</div>
           </a>
@@ -71,7 +78,13 @@ const { prev, next } = getTopicNeighbors(slug);
           <div />
         )}
         {next ? (
-          <a href={`/topics/${next.slug}`} class="pager-card" style="text-align: right;">
+          <a
+            href={next.externalUrl ?? `/topics/${next.slug}`}
+            class="pager-card"
+            style="text-align: right;"
+            target={next.externalUrl ? '_blank' : undefined}
+            rel={next.externalUrl ? 'noopener noreferrer' : undefined}
+          >
             <div style="font-size: 0.75rem; color: var(--text-muted);">下一专题 →</div>
             <div style="font-weight: 600; margin-top: 0.2rem;">{next.shortTitle}</div>
           </a>

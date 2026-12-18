@@ -1,0 +1,198 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="esp8266-vs-esp32">
+  <!-- 选型速览 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">选型速览</h2>
+      <span class="badge badge-rose">ESP8266 vs ESP32</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">ESP8266 适合</div>
+        <div class="kpi-value" style="color: var(--accent-cyan); font-size: 1.05rem;">简单 WiFi 控制</div>
+        <div class="kpi-sub">智能插座、继电器、单传感器采集、低成本联网节点</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ESP32 适合</div>
+        <div class="kpi-value" style="color: var(--accent-rose); font-size: 1.05rem;">多外设 + 蓝牙</div>
+        <div class="kpi-sub">摄像头、音频、触摸按键、BLE 网关、多路 ADC/DAC、USB</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">共同点</div>
+        <div class="kpi-value" style="color: var(--accent-emerald); font-size: 1.05rem;">3.3V 逻辑生态</div>
+        <div class="kpi-sub">同为 2.4GHz WiFi、乐鑫生态、Arduino/ESP-IDF/MicroPython 支持</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 详细对比 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">详细参数对比</h2>
+    </div>
+
+    <div class="seg-group" id="cmp-filter" role="tablist" aria-label="对比维度筛选" style="margin-bottom: 1rem;">
+      <button class="seg-btn active" data-group="all" type="button">全部</button>
+      <button class="seg-btn" data-group="core" type="button">核心与存储</button>
+      <button class="seg-btn" data-group="wireless" type="button">无线连接</button>
+      <button class="seg-btn" data-group="io" type="button">片内外设</button>
+      <button class="seg-btn" data-group="eco" type="button">功耗与生态</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="cmp-table">
+        <thead>
+          <tr>
+            <th>对比项</th>
+            <th>ESP8266</th>
+            <th>ESP32</th>
+            <th>选型 / 维修提示</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-group="core">
+            <td><strong>内核</strong></td>
+            <td>单核 Xtensa LX6 @ 80/160MHz</td>
+            <td>双核 Xtensa LX6 @ 240MHz（部分型号单核/ RISC-V）</td>
+            <td>ESP32 多任务、复杂计算余量更大</td>
+          </tr>
+          <tr data-group="core">
+            <td><strong>RAM / Flash</strong></td>
+            <td>~80KB SRAM + 外置 1~16MB Flash</td>
+            <td>~520KB SRAM + 外置 4~16MB Flash</td>
+            <td>ESP8266 跑大型 OTA / 网页配网容易内存吃紧</td>
+          </tr>
+          <tr data-group="core">
+            <td><strong>工作电压</strong></td>
+            <td class="mono">3.3V（模块 3.0~3.6V）</td>
+            <td class="mono">3.3V（模块 3.0~3.6V）</td>
+            <td>两者 IO 均为 3.3V 电平，5V 信号需分压/电平转换</td>
+          </tr>
+          <tr data-group="wireless">
+            <td><strong>WiFi</strong></td>
+            <td>802.11 b/g/n 2.4GHz</td>
+            <td>802.11 b/g/n 2.4GHz（吞吐与共存更好）</td>
+            <td>都只支持 2.4G，不支持 5GHz 路由频段</td>
+          </tr>
+          <tr data-group="wireless">
+            <td><strong>蓝牙</strong></td>
+            <td>无</td>
+            <td>BT 4.2 + BLE（经典蓝牙 + 低功耗）</td>
+            <td>要连手机 BLE、蓝牙遥控、Mesh，只能选 ESP32</td>
+          </tr>
+          <tr data-group="io">
+            <td><strong>可用 GPIO</strong></td>
+            <td>约 11 个（GPIO0/2/15 为启动配置脚）</td>
+            <td>约 25~34 个（视封装/型号）</td>
+            <td>ESP8266 引脚少且复用多，扩展外设容易不够用</td>
+          </tr>
+          <tr data-group="io">
+            <td><strong>ADC</strong></td>
+            <td>1 路 10bit，输入范围 <strong>0~1V</strong></td>
+            <td>多路 12bit，输入范围 0~3.3V（非线性需校准）</td>
+            <td>ESP8266 测 3.3V 信号必须加分压电阻，烧 ADC 多发于此</td>
+          </tr>
+          <tr data-group="io">
+            <td><strong>DAC</strong></td>
+            <td>无</td>
+            <td>2 路 8bit（GPIO25 / GPIO26）</td>
+            <td>要输出模拟电压/音频，选 ESP32</td>
+          </tr>
+          <tr data-group="io">
+            <td><strong>PWM</strong></td>
+            <td>软件 PWM（定时器模拟）</td>
+            <td>硬件 LEDC 16 通道（可高频调光/调速）</td>
+            <td>ESP32 调光、舵机、电机控制更稳</td>
+          </tr>
+          <tr data-group="io">
+            <td><strong>其他外设</strong></td>
+            <td>UART×1、SPI、I2C（软件/复用）</td>
+            <td>UART×3、SPI×2、I2C、I2S、触摸、摄像头接口</td>
+            <td>音频（I2S）、摄像头（DVP）只有 ESP32 系列可做</td>
+          </tr>
+          <tr data-group="eco">
+            <td><strong>深度睡眠电流</strong></td>
+            <td class="mono">~20 µA</td>
+            <td class="mono">~10 µA（带 RTC 外设唤醒）</td>
+            <td>电池供电节点两者都可用，ESP32 唤醒源更丰富</td>
+          </tr>
+          <tr data-group="eco">
+            <td><strong>典型模块</strong></td>
+            <td>ESP-12F（ESP8266MOD）、ESP-01S</td>
+            <td>ESP32-WROOM-32、ESP32-S3-WROOM、ESP32-C3</td>
+            <td>维修代换先核对模组引脚与 Flash 容量</td>
+          </tr>
+          <tr data-group="eco">
+            <td><strong>典型应用</strong></td>
+            <td>智能插座、灯控、简单 IoT 采集</td>
+            <td>网关、音频、摄像头、多传感器、BLE 设备</td>
+            <td>够用即可：ESP8266 单价更低、资料极多</td>
+          </tr>
+          <tr data-group="eco">
+            <td><strong>开发生态</strong></td>
+            <td>Arduino / ESP-IDF / MicroPython / Lua</td>
+            <td>Arduino / ESP-IDF / MicroPython / ESP RainMaker</td>
+            <td>代码基本同源，ESP32 外设 API 更完整</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 迁移与维修 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">ESP8266 → ESP32 迁移与维修要点</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout">
+        <strong>迁移注意：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>GPIO 编号完全不同，固件引脚定义必须逐个核对，不能照搬。</li>
+          <li>ADC 范围不同：ESP8266 是 <strong>0~1V</strong>，ESP32 是 <strong>0~3.3V</strong>，分压电阻需重新计算。</li>
+          <li>ESP32 的 GPIO34~39 为输入专用（无内部上拉），不能当输出用。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>启动配置脚：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>ESP8266：GPIO0（下载/运行）、GPIO2（须高）、GPIO15（须低），外设上电电平不对会<strong>无法开机</strong>。</li>
+          <li>ESP32：GPIO0（下载/运行）、GPIO2、GPIO12（MTDI，决定 Flash 电压）。</li>
+          <li>维修“不开机/反复重启”先查 EN(CH_PD) 上拉与 strapping 脚被外设拉偏。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-emerald">
+        <strong>供电与烧录：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>WiFi 发射瞬间电流峰值 <strong>300~500mA</strong>，3.3V LDO/电源功率不足会随机重启。</li>
+          <li>USB 转串口下载：接 TX/RX/GND/IO0(拉低进下载)/EN，注意交叉（TX↔RX）。</li>
+          <li>模组 3.3V 供电绝对不能接 5V，烧毁多为供电误接而非程序问题。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const filterGroup = document.getElementById('cmp-filter');
+  const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('#cmp-table tbody tr'));
+
+  filterGroup?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    const group = btn.dataset.group || 'all';
+    filterGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    rows.forEach((row) => {
+      const match = group === 'all' || row.dataset.group === group;
+      row.style.display = match ? '' : 'none';
+    });
+  });
+</script>
