@@ -67,6 +67,7 @@ code, pre, .mono {
 }
 
 .header-inner {
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: 0 1.25rem;
@@ -116,6 +117,87 @@ code, pre, .mono {
   gap: 0.5rem;
 }
 
+.width-ctrl {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(13, 20, 36, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6);
+  color: var(--text-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.width-ctrl input[type='range'] {
+  width: 84px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.width-ctrl input[type='range']:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.width-ctrl-modes {
+  display: inline-flex;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.width-mode-btn {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.74rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.width-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.width-mode-btn.active {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent-cyan);
+}
+
+.width-ctrl-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  min-width: 2.8em;
+  text-align: right;
+}
+
+.gh-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.38rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: all 0.15s ease;
+}
+
+.gh-link:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border-color: var(--border-subtle);
+}
+
 .header-search-btn {
   display: inline-flex;
   align-items: center;
@@ -163,11 +245,18 @@ code, pre, .mono {
   border-color: var(--border-subtle);
 }
 
-/* Containers */
+/* Containers：默认流式布局 + 1320px 上限；手动模式按屏幕宽度百分比 */
 .container {
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 3.5rem;
+}
+
+html[data-width-mode='manual'] .header-inner,
+html[data-width-mode='manual'] .container {
+  width: var(--page-width, 80%);
+  max-width: none;
 }
 
 /* Cards & Panels */
