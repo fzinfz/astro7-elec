@@ -11,6 +11,9 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 ## New Pages
 在 src/data/topics.ts 注册新专题并新建页面即可自动挂载到分类
 
+## src/data/topics.ts
+编号规则：(类别10/20/30/...) + (子项1-9)
+
 ## Documentation
 
 Full documentation: https://docs.astro.build

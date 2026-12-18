@@ -1,0 +1,458 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+---
+
+<TopicLayout slug="smd-code-reader">
+  <!-- 编码规则 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">贴片电阻 / 电容编码规则速查</h2>
+      <span class="badge badge-cyan">丝印 → 数值</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>编码形式</th>
+            <th>适用</th>
+            <th>读法</th>
+            <th>示例</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>3 位数字</strong></td>
+            <td>电阻 / 电容</td>
+            <td>前 2 位有效数字，第 3 位为 10 的幂次；电阻单位 Ω，电容单位 pF</td>
+            <td class="mono">103 → 10×10³：电阻 10kΩ / 电容 10nF</td>
+          </tr>
+          <tr>
+            <td><strong>4 位数字</strong></td>
+            <td>电阻（±1%）</td>
+            <td>前 3 位有效数字，第 4 位为 10 的幂次，单位 Ω</td>
+            <td class="mono">1002 → 100×10² = 10kΩ</td>
+          </tr>
+          <tr>
+            <td><strong>R 作小数点</strong></td>
+            <td>电阻 / 电容</td>
+            <td>R 代替小数点；电阻单位 Ω，电容单位 pF</td>
+            <td class="mono">4R7 → 4.7Ω / 4.7pF；R10 → 0.1Ω</td>
+          </tr>
+          <tr>
+            <td><strong>E96 字母码</strong></td>
+            <td>电阻（±1%）</td>
+            <td>2 位数字查 E96 表得 3 位有效值，末位字母为倍率</td>
+            <td class="mono">01A → 100×1 = 100Ω；47B → 301×10 = 3.01kΩ</td>
+          </tr>
+          <tr>
+            <td><strong>数字 + p/n/u</strong></td>
+            <td>电容</td>
+            <td>字母即单位，可夹在数字中间作小数点</td>
+            <td class="mono">10n → 10nF；4p7 → 4.7pF；1u5 → 1.5µF</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 0.9rem;">
+      <strong>倍率字母（E96）：</strong>
+      <span class="mono">Z=×0.001 · Y=×0.01 · X=×0.1 · A=×1 · B=×10 · C=×100 · D=×1k · E=×10k · F=×100k</span>
+      —— 误差字母：<span class="mono">D=±0.5% · F=±1% · G=±2% · J=±5% · K=±10% · M=±20%</span>（电容常用 J/K/M）。
+    </div>
+  </section>
+
+  <!-- 双向解码器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">双向互动读数器（代码 ↔ 数值）</h2>
+      <span class="badge badge-emerald">实时解码</span>
+    </div>
+
+    <div class="seg-group" id="smd-mode" role="tablist" aria-label="元件类型" style="margin-bottom: 1rem;">
+      <button class="seg-btn active" data-mode="r" type="button">贴片电阻</button>
+      <button class="seg-btn" data-mode="c" type="button">贴片电容</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="field">
+          <label for="smd-code">输入丝印代码（反查数值）</label>
+          <input id="smd-code" class="input" type="text" placeholder="如 103 / 4R7 / 01A" value="103" />
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">识别编码方式</div>
+            <div class="kpi-value" id="smd-res-scheme" style="color: var(--accent-cyan); font-size: 1.05rem;">—</div>
+            <div class="kpi-sub" id="smd-res-expr">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">解码数值</div>
+            <div class="kpi-value" id="smd-res-value" style="color: var(--accent-emerald);">—</div>
+            <div class="kpi-sub" id="smd-res-extra">—</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="smd-value">输入数值反查代码（电阻填 Ω / 电容填 pF）</label>
+          <input id="smd-value" class="input" type="number" step="any" min="0" value="10000" />
+        </div>
+
+        <div class="callout" id="smd-res-codes">
+          <strong>标准代码建议：</strong>
+          <div id="smd-res-codes-body" class="mono" style="margin-top: 0.35rem; font-size: 0.88rem; word-break: break-all;">—</div>
+        </div>
+      </div>
+
+      <div class="scope-box">
+        <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+          <text x="210" y="22" fill="#38bdf8" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">3 位码结构（电阻 Ω / 电容 pF）</text>
+
+          <!-- resistor chip -->
+          <rect x="120" y="60" width="180" height="64" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="210" y="100" fill="#fbbf24" font-size="26" text-anchor="middle" font-family="monospace" font-weight="bold">1 0 3</text>
+          <text x="152" y="52" fill="#34d399" font-size="11" text-anchor="middle" font-family="monospace">有效位 X</text>
+          <text x="210" y="52" fill="#34d399" font-size="11" text-anchor="middle" font-family="monospace">有效位 Y</text>
+          <text x="268" y="52" fill="#fb7185" font-size="11" text-anchor="middle" font-family="monospace">倍率 Z</text>
+          <line x1="152" y1="56" x2="152" y2="70" stroke="#34d399" stroke-width="1.5"/>
+          <line x1="210" y1="56" x2="210" y2="70" stroke="#34d399" stroke-width="1.5"/>
+          <line x1="268" y1="56" x2="268" y2="70" stroke="#fb7185" stroke-width="1.5"/>
+
+          <!-- end caps -->
+          <rect x="96" y="72" width="24" height="40" fill="#64748b" rx="3"/>
+          <rect x="300" y="72" width="24" height="40" fill="#64748b" rx="3"/>
+
+          <text x="210" y="156" fill="#94a3b8" font-size="12" text-anchor="middle" font-family="monospace">数值 = XY × 10^Z</text>
+          <text x="210" y="180" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">103 → 10×10³ → 电阻 10kΩ / 电容 10000pF = 10nF</text>
+          <text x="210" y="206" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">4 位码：XYZ × 10^W（1002 → 100×10² = 10kΩ）</text>
+          <text x="210" y="232" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">E96：2 位码查表 + 倍率字母（01A → 100Ω）</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 常见对照 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">高频出现代码对照表</h2>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>代码</th>
+            <th>电阻值</th>
+            <th>电容值</th>
+            <th>常见位置</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">100</td><td class="mono">10 Ω</td><td class="mono">10 pF</td><td>栅极电阻 / 晶振负载电容</td></tr>
+          <tr><td class="mono">101</td><td class="mono">100 Ω</td><td class="mono">100 pF</td><td>驱动限流 / 高频旁路</td></tr>
+          <tr><td class="mono">102</td><td class="mono">1 kΩ</td><td class="mono">1 nF</td><td>上拉 / 定时电容</td></tr>
+          <tr><td class="mono">103</td><td class="mono">10 kΩ</td><td class="mono">10 nF</td><td>上拉下拉最常见</td></tr>
+          <tr><td class="mono">104</td><td class="mono">100 kΩ</td><td class="mono">100 nF</td><td>泄放电阻 / IC 旁路电容</td></tr>
+          <tr><td class="mono">105</td><td class="mono">1 MΩ</td><td class="mono">1 µF</td><td>高压泄放 / 大容量滤波</td></tr>
+          <tr><td class="mono">472</td><td class="mono">4.7 kΩ</td><td class="mono">4.7 nF</td><td>I2C 上拉 / 定时</td></tr>
+          <tr><td class="mono">222</td><td class="mono">2.2 kΩ</td><td class="mono">2.2 nF</td><td>限流 / 吸收</td></tr>
+          <tr><td class="mono">4R7 / 4p7</td><td class="mono">4.7 Ω</td><td class="mono">4.7 pF</td><td>功率小阻 / 晶振</td></tr>
+          <tr><td class="mono">01A（E96）</td><td class="mono">100 Ω</td><td>—</td><td>1% 精密分压</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 测量要点 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">贴片阻容测量与维修要点</h2>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout">
+        <strong>在路测量陷阱：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>电阻在路测量会被并联支路影响，读数<strong>只会偏小</strong>；怀疑异常时焊下一端复测。</li>
+          <li>电容在路测容值基本不可靠，用 ESR 表或拆下测；数字表电容档仅作参考。</li>
+          <li>0402/0201 小尺寸丝印极浅或无丝印，需对照图纸或板图（boardview）。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>识别误区：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>同一代码“103”：电阻是 <strong>10kΩ</strong>，电容是 <strong>10nF</strong>——先认清元件种类再读数。</li>
+          <li>保险电阻（熔断电阻）常标 <span class="mono">0 / 000</span> 或特殊符号，阻值接近 0Ω 但不能用普通 0Ω 跳线随意代换。</li>
+          <li>电容上的电压/材质码（如 16V、50V、X7R、NPO）不是容值，别混入 3 位码解析。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-emerald">
+        <strong>代换原则：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>电阻代换：阻值一致、功率与封装不小于原规格（0603≈0.1W，0805≈0.125W）。</li>
+          <li>电容代换：容值±20% 内一般可工作，但电源去耦优先同容值；耐压必须更高一档。</li>
+          <li>定时/振荡/基准回路的阻容必须按原值（1% 电阻）代换，否则频率/阈值漂移。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const E96: number[] = (
+    '100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,' +
+    '205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,' +
+    '422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,' +
+    '866,887,909,931,953,976'
+  ).split(',').map(Number);
+
+  const E96_MULT: Record<string, number> = {
+    Z: 1e-3, Y: 1e-2, X: 1e-1, A: 1, B: 10, C: 100, D: 1e3, E: 1e4, F: 1e5,
+  };
+
+  const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+
+  const modeGroup = document.getElementById('smd-mode')!;
+  const codeEl = document.getElementById('smd-code') as HTMLInputElement;
+  const valueEl = document.getElementById('smd-value') as HTMLInputElement;
+  const resScheme = document.getElementById('smd-res-scheme')!;
+  const resExpr = document.getElementById('smd-res-expr')!;
+  const resValue = document.getElementById('smd-res-value')!;
+  const resExtra = document.getElementById('smd-res-extra')!;
+  const resCodesBody = document.getElementById('smd-res-codes-body')!;
+
+  let mode: 'r' | 'c' = 'r';
+
+  function fmtOhms(v: number): string {
+    if (v >= 1e6) return `${+(v / 1e6).toPrecision(3)} MΩ`;
+    if (v >= 1e3) return `${+(v / 1e3).toPrecision(3)} kΩ`;
+    if (v >= 1) return `${+v.toPrecision(3)} Ω`;
+    return `${+v.toPrecision(3)} Ω`;
+  }
+
+  function fmtPf(pF: number): string {
+    if (pF >= 1e6) return `${+(pF / 1e6).toPrecision(3)} µF`;
+    if (pF >= 1e3) return `${+(pF / 1e3).toPrecision(3)} nF`;
+    return `${+pF.toPrecision(3)} pF`;
+  }
+
+  function fmt(v: number): string {
+    return mode === 'r' ? fmtOhms(v) : fmtPf(v);
+  }
+
+  function decode(codeRaw: string): { scheme: string; expr: string; value: number | null; extra: string } {
+    const code = codeRaw.trim().toUpperCase().replace(/\s+/g, '');
+    if (!code) return { scheme: '—', expr: '—', value: null, extra: '—' };
+
+    // R 作小数点：4R7 / R10
+    const rDot = code.match(/^(\d*)R(\d+)$/);
+    if (rDot) {
+      const v = Number(`${rDot[1] || '0'}.${rDot[2]}`);
+      return {
+        scheme: 'R 小数点标注',
+        expr: `${code} → ${v}`,
+        value: v,
+        extra: mode === 'r' ? '单位：Ω' : '单位：pF',
+      };
+    }
+
+    if (mode === 'r') {
+      // 3 位
+      const t3 = code.match(/^(\d{2})(\d)$/);
+      if (t3) {
+        const base = Number(t3[1]);
+        const mul = Number(t3[2]);
+        const v = base * Math.pow(10, mul);
+        return { scheme: '3 位数代码', expr: `${base} × 10^${mul} Ω`, value: v, extra: '前 2 位有效 + 倍率' };
+      }
+      // 4 位
+      const t4 = code.match(/^(\d{3})(\d)$/);
+      if (t4) {
+        const base = Number(t4[1]);
+        const mul = Number(t4[2]);
+        const v = base * Math.pow(10, mul);
+        return { scheme: '4 位数代码（±1%）', expr: `${base} × 10^${mul} Ω`, value: v, extra: '前 3 位有效 + 倍率' };
+      }
+      // E96
+      const e96 = code.match(/^(\d{2})([A-Z])$/);
+      if (e96) {
+        const idx = Number(e96[1]);
+        const mult = E96_MULT[e96[2]] ?? NaN;
+        if (idx >= 1 && idx <= 96 && Number.isFinite(mult)) {
+          const mant = E96[idx - 1];
+          const v = mant * mult;
+          return {
+            scheme: 'E96 字母码（±1%）',
+            expr: `码 ${e96[1]} → ${mant}，字母 ${e96[2]} → ×${mult}`,
+            value: v,
+            extra: '2 位查表 + 倍率字母',
+          };
+        }
+      }
+      return { scheme: '无法识别', expr: '电阻支持：3 位 / 4 位 / RxR / E96', value: null, extra: '—' };
+    }
+
+    // 电容：数字+p/n/u 中缀或后缀
+    const cu = code.match(/^(\d*)([PNUM])(\d*)$/);
+    if (cu && (cu[1] || cu[3])) {
+      const unit = cu[2];
+      const factor = unit === 'P' ? 1 : unit === 'N' ? 1e3 : unit === 'U' ? 1e6 : 1e9; // pF 基准
+      const num = Number(`${cu[1] || '0'}.${cu[3] || '0'}`);
+      const v = num * factor;
+      return {
+        scheme: `${unit === 'P' ? 'p' : unit === 'N' ? 'n' : unit === 'U' ? 'µ' : 'm'} 标注`,
+        expr: `${code} → ${num} ${unit.toLowerCase()}`,
+        value: v,
+        extra: '字母即单位（pF/nF/µF）',
+      };
+    }
+    // 3 位
+    const c3 = code.match(/^(\d{2})(\d)$/);
+    if (c3) {
+      const base = Number(c3[1]);
+      const mul = Number(c3[2]);
+      const v = base * Math.pow(10, mul); // pF
+      return { scheme: '3 位数代码', expr: `${base} × 10^${mul} pF`, value: v, extra: '前 2 位有效 + 倍率' };
+    }
+    return { scheme: '无法识别', expr: '电容支持：3 位 / R 小数点 / p·n·u 标注', value: null, extra: '—' };
+  }
+
+  function nearestE24(val: number): number {
+    if (val <= 0) return 0;
+    const exp = Math.floor(Math.log10(val)) - 1;
+    const base = Math.pow(10, exp);
+    let best = E24[0] * base;
+    let diff = Math.abs(val - best);
+    for (const m of [...E24, 100]) {
+      const cand = m * base;
+      if (Math.abs(val - cand) < diff) {
+        diff = Math.abs(val - cand);
+        best = cand;
+      }
+    }
+    return best;
+  }
+
+  function suggestCodes(val: number): string {
+    if (!(val > 0)) return '输入正数后给出标准代码建议';
+
+    const tips: string[] = [];
+    if (mode === 'r') {
+      // 3 位：XY×10^Z
+      let v = val;
+      let z = 0;
+      while (v >= 100 && z < 9) {
+        v /= 10;
+        z++;
+      }
+      const xy = Math.round(v);
+      if (Math.abs(xy * Math.pow(10, z) - val) < val * 0.005 && xy >= 1 && xy <= 99) {
+        tips.push(`3 位码：<strong>${String(xy).padStart(2, '0')}${z}</strong>`);
+      }
+      // 4 位
+      let v4 = val;
+      let z4 = 0;
+      while (v4 >= 1000 && z4 < 9) {
+        v4 /= 10;
+        z4++;
+      }
+      const xyz = Math.round(v4);
+      if (Math.abs(xyz * Math.pow(10, z4) - val) < val * 0.005 && xyz >= 10 && xyz <= 999) {
+        tips.push(`4 位码：<strong>${String(xyz).padStart(3, '0')}${z4}</strong>`);
+      }
+      // E96 最近
+      let bestI = 0;
+      let bestV = Infinity;
+      E96.forEach((mant, i) => {
+        for (let m = -3; m <= 5; m++) {
+          const cand = mant * Math.pow(10, m);
+          const d = Math.abs(cand - val);
+          if (d < bestV) {
+            bestV = d;
+            bestI = i;
+            (nearestE24 as any)._m = m;
+          }
+        }
+      });
+      // 重新精确找 E96 码与倍率字母
+      let e96Code = '';
+      let bestErr = Infinity;
+      E96.forEach((mant, i) => {
+        for (let m = -3; m <= 5; m++) {
+          const cand = mant * Math.pow(10, m);
+          const err = Math.abs(cand - val) / val;
+          if (err < bestErr) {
+            bestErr = err;
+            const letters: Record<number, string> = { '-3': 'Z', '-2': 'Y', '-1': 'X', 0: 'A', 1: 'B', 2: 'C', 3: 'D', 4: 'E', 5: 'F' };
+            e96Code = `${String(i + 1).padStart(2, '0')}${letters[m]}`;
+          }
+        }
+      });
+      if (e96Code) tips.push(`E96 码：<strong>${e96Code}</strong>（误差 ${(bestErr * 100).toFixed(2)}%）`);
+
+      const e24 = nearestE24(val);
+      tips.push(`最近 E24 标称：<strong>${fmtOhms(e24)}</strong>`);
+    } else {
+      // 电容：3 位 pF
+      const pF = val;
+      let v = pF;
+      let z = 0;
+      while (v >= 100 && z < 9) {
+        v /= 10;
+        z++;
+      }
+      const xy = Math.round(v);
+      if (Math.abs(xy * Math.pow(10, z) - pF) < pF * 0.005 && xy >= 1 && xy <= 99) {
+        tips.push(`3 位码：<strong>${String(xy).padStart(2, '0')}${z}</strong>（pF 基准）`);
+      }
+      if (pF < 10) {
+        const s = pF.toFixed(1).replace('.', 'R');
+        tips.push(`R 小数点：<strong>${s}</strong>`);
+      }
+      if (pF >= 1000) {
+        const nf = pF / 1e3;
+        tips.push(`n 标注：<strong>${nf >= 10 ? nf.toFixed(0) : nf.toFixed(1).replace('.', 'n')}</strong>`);
+      }
+      if (pF >= 1e6) {
+        const uf = pF / 1e6;
+        tips.push(`µ 标注：<strong>${uf >= 10 ? uf.toFixed(0) : uf.toFixed(1).replace('.', 'u')}</strong>`);
+      }
+      const e24 = nearestE24(pF);
+      tips.push(`最近 E24 标称：<strong>${fmtPf(e24)}</strong>`);
+    }
+    return tips.join('　·　');
+  }
+
+  function updateSmd() {
+    const d = decode(codeEl.value);
+    resScheme.textContent = d.scheme;
+    resExpr.textContent = d.expr;
+    resValue.textContent = d.value === null ? '—' : fmt(d.value);
+    resExtra.textContent = d.extra;
+    resCodesBody.innerHTML = suggestCodes(Number(valueEl.value));
+  }
+
+  modeGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    mode = btn.dataset.mode === 'c' ? 'c' : 'r';
+    modeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    codeEl.placeholder = mode === 'r' ? '如 103 / 4R7 / 01A' : '如 104 / 4p7 / 10n';
+    if (mode === 'r') {
+      codeEl.value = '103';
+      valueEl.value = '10000';
+    } else {
+      codeEl.value = '104';
+      valueEl.value = '100000';
+    }
+    updateSmd();
+  });
+
+  codeEl.addEventListener('input', updateSmd);
+  valueEl.addEventListener('input', updateSmd);
+  updateSmd();
+</script>

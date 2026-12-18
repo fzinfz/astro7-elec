@@ -9,12 +9,13 @@ npm run dev
 
 `npm run generate-types` 可随时重新生成 Worker 运行时类型；`tsconfig.json` 依赖该输出。
 
-## 15 大交互式知识点分页 + 外部专题
+## 17 大交互式知识点分页 + 外部专题
 1. **基础**
    - [awg-wire.astro](src/pages/topics/awg-wire.astro)：AWG 1–30 完整线径、截面积、每米电阻、额定/最大/熔断参考电流速查表，内置导线压降、发热功耗与载流安全实时计算器。
    - [led-specs.astro](src/pages/topics/led-specs.astro)：红外、红、橙、黄、普绿、翠绿、蓝、白、紫光 LED 正向压降与电流对照，支持发光颜色预览与 E24 限流电阻/封装选型计算。
    - [packages.astro](src/pages/topics/packages.astro)：TO-220、TO-263(D²PAK)、TO-252(DPAK)、DIP、SOP-8、SOT-23 交互式封装图鉴、引脚定义、热阻与拆焊代换要点。
    - [battery-soc.astro](src/pages/topics/battery-soc.astro)：锂离子、磷酸铁锂、铅酸、镍氢、碱性五种体系 OCV-SOC 曲线切换，拖动电压实时估算剩余电量，附静置/带载测量与安全红线要点。
+   - [smd-code-reader.astro](src/pages/topics/smd-code-reader.astro)：贴片电阻 3 位/4 位/E96 字母码与电容 3 位码、p/n/u 标注双向解码器，输入丝印反查数值或输入数值反查标准代码，附高频对照表与在路测量要点。
 2. **元件**
    - [mos-vs-igbt.astro](src/pages/topics/mos-vs-igbt.astro)：母线电压/电流/开关频率交互工况模拟器，对比导通压降、拖尾电流与万用表离线检测法。
    - [el817-vs-tlp521.astro](src/pages/topics/el817-vs-tlp521.astro)：CTR 分档裕量计算器，详细对比耐压、响应速度、直接代换原则与光耦老化检测。
@@ -26,6 +27,7 @@ npm run dev
    - [rcd-snubber.astro](src/pages/topics/rcd-snubber.astro)：反激 RCD 钳位电阻 `Rs`、电容 `Cs`、吸收功率与 MOS 峰值耐压计算器，附电路原理与常见炸机排查。
    - [topologies.astro](src/pages/topics/topologies.astro)：反激、正激、推挽、LLC 谐振四种拓扑交互切换与原理框图对比，含功率范围、开关管应力与维修重点。
    - **外部专题**：[反激式开关电源 - ICE2A265](https://flyback.relec.tech/)：以子卡片外链形式挂载到「电源」分类，新标签页打开（`topics.ts` 中 `externalUrl` 字段）。
+   - [uc3842.astro](src/pages/topics/uc3842.astro)：UC3842/3843/3844/3845 系列 UVLO 与占空比对比、8 脚引脚图解，互动计算振荡频率 `f≈1.72/(RT·CT)`、电流取样电阻、启动电阻与 VCC 电容，附不起振/打嗝/炸机连锁排查。
 4. **ESP32**
    - [esp8266-vs-esp32.astro](src/pages/topics/esp8266-vs-esp32.astro)：内核/存储/无线/片内外设/功耗全维度对比表（支持按维度筛选），含迁移、启动配置脚与供电烧录维修要点。
    - [open-drain-vs-push-pull.astro](src/pages/topics/open-drain-vs-push-pull.astro)：推挽/开漏/线与电平转换三套可切换电路图解、核心对比表、I2C 上拉电阻互动计算器与 ESP32 GPIO 模式配置。
