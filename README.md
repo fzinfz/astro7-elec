@@ -15,7 +15,7 @@ npm run dev
    - [led-specs.astro](src/pages/topics/led-specs.astro)：红外、红、橙、黄、普绿、翠绿、蓝、白、紫光 LED 正向压降与电流对照，支持发光颜色预览与 E24 限流电阻/封装选型计算。
    - [packages.astro](src/pages/topics/packages.astro)：TO-220、TO-263(D²PAK)、TO-252(DPAK)、DIP、SOP-8、SOT-23 交互式封装图鉴、引脚定义、热阻与拆焊代换要点。
    - [battery-soc.astro](src/pages/topics/battery-soc.astro)：锂离子、磷酸铁锂、铅酸、镍氢、碱性五种体系 OCV-SOC 曲线切换，拖动电压实时估算剩余电量，附静置/带载测量与安全红线要点。
-   - [smd-code-reader.astro](src/pages/topics/smd-code-reader.astro)：贴片电阻 3 位/4 位/E96 字母码与电容 3 位码、p/n/u 标注双向解码器，输入丝印反查数值或输入数值反查标准代码，附高频对照表与在路测量要点。
+   - [smd-code-reader.astro](src/pages/topics/smd-code-reader.astro)：贴片电阻 3 位/4 位/E96 字母码与电容 3 位码、p/n/u 标注的双向解码器，另有直插色环电阻 4/5/6 环识别：输入丝印或色环反查阻值容值，输入数值反查标准代码与色环，附对照表与在路测量要点。
 2. **元件**
    - [mos-vs-igbt.astro](src/pages/topics/mos-vs-igbt.astro)：母线电压/电流/开关频率交互工况模拟器，对比导通压降、拖尾电流与万用表离线检测法。
    - [el817-vs-tlp521.astro](src/pages/topics/el817-vs-tlp521.astro)：CTR 分档裕量计算器，详细对比耐压、响应速度、直接代换原则与光耦老化检测。

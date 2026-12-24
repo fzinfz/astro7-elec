@@ -51,6 +51,12 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
             <td>字母即单位，可夹在数字中间作小数点</td>
             <td class="mono">10n → 10nF；4p7 → 4.7pF；1u5 → 1.5µF</td>
           </tr>
+          <tr>
+            <td><strong>色环（直插）</strong></td>
+            <td>通孔电阻</td>
+            <td>4 环 = 2 位有效 + 倍率 + 误差；5 环 = 3 位有效 + 倍率 + 误差；6 环再加温度系数</td>
+            <td class="mono">红红金金 → 2.2Ω ±5%（见下方色环专节）</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -59,6 +65,110 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
       <strong>倍率字母（E96）：</strong>
       <span class="mono">Z=×0.001 · Y=×0.01 · X=×0.1 · A=×1 · B=×10 · C=×100 · D=×1k · E=×10k · F=×100k</span>
       —— 误差字母：<span class="mono">D=±0.5% · F=±1% · G=±2% · J=±5% · K=±10% · M=±20%</span>（电容常用 J/K/M）。
+    </div>
+  </section>
+
+
+  <!-- 色环识别 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">色环电阻识别（直插 / 插件）</h2>
+      <span class="badge badge-violet">色环 → 数值</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>颜色</th>
+            <th>有效数字</th>
+            <th>倍率</th>
+            <th>误差</th>
+            <th>温漂（第 6 环）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="ring-dot" style="background:#1a1a1a;"></span>黑</td><td class="mono">0</td><td class="mono">×1</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="ring-dot" style="background:#8b4513;"></span>棕</td><td class="mono">1</td><td class="mono">×10</td><td class="mono">±1%</td><td class="mono">100ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#dc2626;"></span>红</td><td class="mono">2</td><td class="mono">×100</td><td class="mono">±2%</td><td class="mono">50ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#f97316;"></span>橙</td><td class="mono">3</td><td class="mono">×1k</td><td>—</td><td class="mono">15ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#eab308;"></span>黄</td><td class="mono">4</td><td class="mono">×10k</td><td>—</td><td class="mono">25ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#22c55e;"></span>绿</td><td class="mono">5</td><td class="mono">×100k</td><td class="mono">±0.5%</td><td>—</td></tr>
+          <tr><td><span class="ring-dot" style="background:#3b82f6;"></span>蓝</td><td class="mono">6</td><td class="mono">×1M</td><td class="mono">±0.25%</td><td class="mono">10ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#8b5cf6;"></span>紫</td><td class="mono">7</td><td class="mono">×10M</td><td class="mono">±0.1%</td><td class="mono">5ppm</td></tr>
+          <tr><td><span class="ring-dot" style="background:#9ca3af;"></span>灰</td><td class="mono">8</td><td class="mono">×100M</td><td class="mono">±0.05%</td><td>—</td></tr>
+          <tr><td><span class="ring-dot" style="background:#f8fafc;"></span>白</td><td class="mono">9</td><td class="mono">×1G</td><td>—</td><td>—</td></tr>
+          <tr><td><span class="ring-dot" style="background:#d4a017;"></span>金</td><td>—</td><td class="mono">×0.1</td><td class="mono">±5%</td><td>—</td></tr>
+          <tr><td><span class="ring-dot" style="background:#c0c0c0;"></span>银</td><td>—</td><td class="mono">×0.01</td><td class="mono">±10%</td><td>—</td></tr>
+          <tr><td><span class="ring-dot ring-dot-none"></span>无色</td><td>—</td><td>—</td><td class="mono">±20%</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 0.9rem;">
+      <strong>读法：</strong>
+      4 环 = <span class="mono">有效 有效 倍率 误差</span>；5 环 = <span class="mono">有效 有效 有效 倍率 误差</span>；6 环再加温度系数。
+      从<strong>远离误差环</strong>的一端读起（误差环常略粗、离端帽稍远，金 / 银只出现在倍率或误差位）。
+      示例：<span class="mono">红红金金 → 22×0.1 = 2.2Ω ±5%</span>；<span class="mono">棕黑黑黑棕 → 100×1 = 100Ω ±1%</span>（5 环）。
+    </div>
+
+    <div class="seg-group" id="ring-mode" role="tablist" aria-label="色环数" style="margin-top: 1.15rem; margin-bottom: 1rem;">
+      <button class="seg-btn active" data-bands="4" type="button">4 环</button>
+      <button class="seg-btn" data-bands="5" type="button">5 环</button>
+      <button class="seg-btn" data-bands="6" type="button">6 环</button>
+    </div>
+
+    <div class="ring-layout">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="ring-bands" id="ring-bands"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">识别阻值</div>
+            <div class="kpi-value" id="ring-res-value" style="color: var(--accent-violet);">—</div>
+            <div class="kpi-sub" id="ring-res-expr">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">误差 / 温漂</div>
+            <div class="kpi-value" id="ring-res-tol" style="color: var(--accent-emerald); font-size: 1.05rem;">—</div>
+            <div class="kpi-sub" id="ring-res-extra">—</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ring-value">输入阻值反查色环（单位 Ω）</label>
+          <input id="ring-value" class="input" type="number" step="any" min="0" value="1000" />
+        </div>
+
+        <div class="callout" id="ring-res-codes">
+          <strong>色环建议：</strong>
+          <div id="ring-res-codes-body" style="margin-top: 0.45rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.88rem;">—</div>
+        </div>
+      </div>
+
+      <div class="scope-box">
+        <svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg">
+          <text x="210" y="22" fill="#a78bfa" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">色环电阻结构（从左至右读取）</text>
+
+          <!-- leads -->
+          <line x1="28" y1="110" x2="112" y2="110" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+          <line x1="308" y1="110" x2="392" y2="110" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- end caps -->
+          <rect x="108" y="75" width="18" height="70" fill="#a8896a" rx="3"/>
+          <rect x="294" y="75" width="18" height="70" fill="#a8896a" rx="3"/>
+
+          <!-- body -->
+          <rect x="118" y="75" width="184" height="70" rx="6" fill="#d2b48c" stroke="#8b7355" stroke-width="1.5"/>
+
+          <!-- band slots (populated by script) -->
+          <g id="ring-svg-bands"></g>
+
+          <text x="210" y="182" fill="#e2e8f0" font-size="14" text-anchor="middle" font-family="monospace" font-weight="bold" id="ring-svg-value">—</text>
+          <text x="210" y="208" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace" id="ring-svg-expr">—</text>
+          <text x="210" y="234" fill="#64748b" font-size="10" text-anchor="middle" font-family="monospace">有效数字 × 10^倍率（金 ×0.1 / 银 ×0.01），末环为误差</text>
+        </svg>
+      </div>
     </div>
   </section>
 
@@ -455,4 +565,360 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
   codeEl.addEventListener('input', updateSmd);
   valueEl.addEventListener('input', updateSmd);
   updateSmd();
+
+  // ===== 色环电阻 =====
+  interface RingColor {
+    key: string;
+    name: string;
+    hex: string;
+    digit: number | null;
+    mult: number | null;
+    tol: number | null;
+    tcr: number | null;
+  }
+
+  const RING_COLORS: RingColor[] = [
+    { key: 'black',  name: '黑',   hex: '#1a1a1a', digit: 0, mult: 1,     tol: null, tcr: null },
+    { key: 'brown',  name: '棕',   hex: '#8b4513', digit: 1, mult: 10,    tol: 1,    tcr: 100 },
+    { key: 'red',    name: '红',   hex: '#dc2626', digit: 2, mult: 100,   tol: 2,    tcr: 50 },
+    { key: 'orange', name: '橙',   hex: '#f97316', digit: 3, mult: 1e3,   tol: null, tcr: 15 },
+    { key: 'yellow', name: '黄',   hex: '#eab308', digit: 4, mult: 1e4,   tol: null, tcr: 25 },
+    { key: 'green',  name: '绿',   hex: '#22c55e', digit: 5, mult: 1e5,   tol: 0.5,  tcr: null },
+    { key: 'blue',   name: '蓝',   hex: '#3b82f6', digit: 6, mult: 1e6,   tol: 0.25, tcr: 10 },
+    { key: 'violet', name: '紫',   hex: '#8b5cf6', digit: 7, mult: 1e7,   tol: 0.1,  tcr: 5 },
+    { key: 'gray',   name: '灰',   hex: '#9ca3af', digit: 8, mult: 1e8,   tol: 0.05, tcr: null },
+    { key: 'white',  name: '白',   hex: '#f8fafc', digit: 9, mult: 1e9,   tol: null, tcr: null },
+    { key: 'gold',   name: '金',   hex: '#d4a017', digit: null, mult: 0.1,  tol: 5,   tcr: null },
+    { key: 'silver', name: '银',   hex: '#c0c0c0', digit: null, mult: 0.01, tol: 10,  tcr: null },
+    { key: 'none',   name: '无色', hex: 'transparent', digit: null, mult: null, tol: 20, tcr: null },
+  ];
+
+  const RING_ROLES: Record<number, string[]> = {
+    4: ['d1', 'd2', 'mult', 'tol'],
+    5: ['d1', 'd2', 'd3', 'mult', 'tol'],
+    6: ['d1', 'd2', 'd3', 'mult', 'tol', 'tcr'],
+  };
+
+  const RING_ROLE_LABELS: Record<string, string> = {
+    d1: '有效 1', d2: '有效 2', d3: '有效 3', mult: '倍率', tol: '误差', tcr: '温漂',
+  };
+
+  const RING_ROLE_SHORT: Record<string, string> = {
+    d1: '1', d2: '2', d3: '3', mult: '倍', tol: '差', tcr: '温',
+  };
+
+  const ringModeGroup = document.getElementById('ring-mode')!;
+  const ringBandsEl = document.getElementById('ring-bands')!;
+  const ringValueEl = document.getElementById('ring-res-value')!;
+  const ringExprEl = document.getElementById('ring-res-expr')!;
+  const ringTolEl = document.getElementById('ring-res-tol')!;
+  const ringExtraEl = document.getElementById('ring-res-extra')!;
+  const ringInputEl = document.getElementById('ring-value') as HTMLInputElement;
+  const ringCodesBody = document.getElementById('ring-res-codes-body')!;
+  const ringSvgBands = document.getElementById('ring-svg-bands')!;
+  const ringSvgValue = document.getElementById('ring-svg-value')!;
+  const ringSvgExpr = document.getElementById('ring-svg-expr')!;
+
+  let ringN = 4;
+  let ringSel: string[] = ['brown', 'black', 'red', 'gold'];
+
+  function ringByKey(key: string): RingColor {
+    return RING_COLORS.find((c) => c.key === key) ?? RING_COLORS[0];
+  }
+
+  function ringColorsForRole(role: string): RingColor[] {
+    return RING_COLORS.filter((c) => {
+      if (role === 'd1') return c.digit !== null && c.digit >= 1 && c.digit <= 9;
+      if (role === 'd2' || role === 'd3') return c.digit !== null && c.digit >= 0 && c.digit <= 9;
+      if (role === 'mult') return c.mult !== null;
+      if (role === 'tol') return c.tol !== null;
+      return c.tcr !== null;
+    });
+  }
+
+  function fmtMult(m: number): string {
+    if (m === 0.01) return '×0.01';
+    if (m === 0.1) return '×0.1';
+    return `×10^${Math.round(Math.log10(m))}`;
+  }
+
+  function sigDigits(val: number, n: number): { mant: number; exp: number } {
+    let exp = Math.floor(Math.log10(val)) - (n - 1);
+    const p = Math.pow(10, exp);
+    let mant = Math.round(val / p);
+    if (mant >= Math.pow(10, n)) {
+      mant = Math.round(mant / 10);
+      exp += 1;
+    }
+    return { mant, exp };
+  }
+
+  function ringMultColorByExp(exp: number): RingColor | null {
+    if (exp === -2) return ringByKey('silver');
+    if (exp === -1) return ringByKey('gold');
+    if (exp >= 0 && exp <= 9) return RING_COLORS[exp];
+    return null;
+  }
+
+  function renderRingPickers() {
+    const roles = RING_ROLES[ringN];
+    ringBandsEl.innerHTML = roles
+      .map((role, i) => {
+        const opts = ringColorsForRole(role)
+          .map((c) => {
+            const active = ringSel[i] === c.key ? ' active' : '';
+            const none = c.key === 'none' ? ' ring-swatch-none' : '';
+            const bg = c.key === 'none' ? '' : `background:${c.hex};`;
+            return `<button type="button" class="ring-swatch${active}${none}" style="${bg}" data-i="${i}" data-key="${c.key}" title="${c.name}" aria-label="${c.name}"></button>`;
+          })
+          .join('');
+        return `<div class="ring-row">
+          <div class="ring-row-label">第 ${i + 1} 环 · ${RING_ROLE_LABELS[role]}</div>
+          <div class="ring-swatches">${opts}</div>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function decodeRings(): { value: number | null; base: number; mult: number; tol: number | null; tcr: number | null } {
+    const roles = RING_ROLES[ringN];
+    let digits = '';
+    let mult = 1;
+    let tol: number | null = null;
+    let tcr: number | null = null;
+    for (let i = 0; i < ringN; i++) {
+      const c = ringByKey(ringSel[i]);
+      const role = roles[i];
+      if (role === 'd1' || role === 'd2' || role === 'd3') digits += String(c.digit ?? 0);
+      else if (role === 'mult') mult = c.mult ?? 1;
+      else if (role === 'tol') tol = c.tol;
+      else tcr = c.tcr;
+    }
+    const base = Number(digits);
+    return { value: base * mult, base, mult, tol, tcr };
+  }
+
+  function renderRingSvg() {
+    const roles = RING_ROLES[ringN];
+    const left = 148;
+    const right = 268;
+    ringSvgBands.innerHTML = ringSel
+      .map((key, i) => {
+        const c = ringByKey(key);
+        const x = ringN <= 1 ? 208 : left + ((right - left) * i) / (ringN - 1);
+        const fill = c.key === 'none' ? 'rgba(148,163,184,0.12)' : c.hex;
+        const stroke = c.key === 'none' ? '#64748b' : 'rgba(15,23,42,0.55)';
+        const dash = c.key === 'none' ? ' stroke-dasharray="3 2"' : '';
+        return (
+          `<rect x="${x - 7}" y="80" width="14" height="60" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1"${dash}/>` +
+          `<text x="${x}" y="158" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">${RING_ROLE_SHORT[roles[i]]}</text>`
+        );
+      })
+      .join('');
+  }
+
+  function updateRing() {
+    renderRingPickers();
+    renderRingSvg();
+    const d = decodeRings();
+    if (d.value === null) {
+      ringValueEl.textContent = '—';
+      ringExprEl.textContent = '—';
+    } else {
+      ringValueEl.textContent = fmtOhms(d.value);
+      ringExprEl.textContent = `${d.base} × ${fmtMult(d.mult)} = ${fmtOhms(d.value)}`;
+    }
+    ringTolEl.textContent = d.tol === null ? '—' : `±${d.tol}%`;
+    const extras: string[] = [];
+    if (d.tcr !== null) extras.push(`温漂 ${d.tcr}ppm/°C`);
+    if (d.tol !== null && d.value !== null) {
+      const lo = d.value * (1 - d.tol / 100);
+      const hi = d.value * (1 + d.tol / 100);
+      extras.push(`范围 ${fmtOhms(lo)} ~ ${fmtOhms(hi)}`);
+    }
+    ringExtraEl.textContent = extras.length ? extras.join(' · ') : '—';
+    ringSvgValue.textContent = d.value === null ? '—' : fmtOhms(d.value);
+    ringSvgExpr.textContent = d.value === null ? '—' : `${d.base} × ${fmtMult(d.mult)}${d.tol === null ? '' : ` ±${d.tol}%`}`;
+  }
+
+  function ringChipsHtml(keys: string[]): string {
+    return keys
+      .map((k) => {
+        const c = ringByKey(k);
+        const cls = c.key === 'none' ? 'ring-dot ring-dot-none' : 'ring-dot';
+        const style = c.key === 'none' ? '' : `background:${c.hex};`;
+        return `<span class="ring-chip"><span class="${cls}" style="${style}"></span>${c.name}</span>`;
+      })
+      .join('');
+  }
+
+  function nearestE96Val(val: number): { value: number; idx: number; exp: number } {
+    let best = { value: E96[0], idx: 0, exp: 0 };
+    let bestD = Infinity;
+    E96.forEach((mant, i) => {
+      for (let e = -2; e <= 9; e++) {
+        const cand = mant * Math.pow(10, e);
+        const d = Math.abs(cand - val);
+        if (d < bestD) {
+          bestD = d;
+          best = { value: cand, idx: i, exp: e };
+        }
+      }
+    });
+    return best;
+  }
+
+  function ringEncodeKeys(mant: number, exp: number, sig: number, tolKey: string): string[] | null {
+    const mc = ringMultColorByExp(exp);
+    if (!mc) return null;
+    const ds = String(mant).padStart(sig, '0').split('').map(Number);
+    if (ds[0] === 0) return null;
+    return [...ds.map((d) => RING_COLORS[d].key), mc.key, tolKey];
+  }
+
+  function suggestRings(val: number): string {
+    if (!(val > 0)) return '输入正数后给出色环建议';
+    const rows: string[] = [];
+
+    // 4 环：E24 标称 + 金误差
+    const v4 = nearestE24(val);
+    const s4 = sigDigits(v4, 2);
+    const keys4 = ringEncodeKeys(s4.mant, s4.exp, 2, 'gold');
+    if (keys4) {
+      const dev = ((v4 - val) / val) * 100;
+      rows.push(`<div>
+        <div style="opacity: 0.72; margin-bottom: 0.3rem;">4 环（E24 ±5%）· 标称 <strong>${fmtOhms(v4)}</strong>　与输入偏差 ${dev >= 0 ? '+' : ''}${dev.toFixed(2)}%</div>
+        <div class="ring-chip-row">${ringChipsHtml(keys4)}<span class="mono">${fmtOhms(v4)} ±5%</span></div>
+      </div>`);
+    }
+
+    // 5 环：E96 标称 + 棕误差
+    const e96 = nearestE96Val(val);
+    const s5 = sigDigits(e96.value, 3);
+    const keys5 = ringEncodeKeys(s5.mant, s5.exp, 3, 'brown');
+    if (keys5) {
+      const dev = ((e96.value - val) / val) * 100;
+      rows.push(`<div>
+        <div style="opacity: 0.72; margin-bottom: 0.3rem;">5 环（E96 ±1%）· 标称 <strong>${fmtOhms(e96.value)}</strong>　与输入偏差 ${dev >= 0 ? '+' : ''}${dev.toFixed(2)}%${e96.idx >= 0 ? `　<span class="mono">E96 码 ${String(e96.idx + 1).padStart(2, '0')}</span>` : ''}</div>
+        <div class="ring-chip-row">${ringChipsHtml(keys5)}<span class="mono">${fmtOhms(e96.value)} ±1%</span></div>
+      </div>`);
+    }
+
+    return rows.length ? rows.join('') : '该阻值超出金 / 银倍率可表示范围（约 0.01Ω ~ 9.9GΩ）';
+  }
+
+  function updateRingCodes() {
+    ringCodesBody.innerHTML = suggestRings(Number(ringInputEl.value));
+  }
+
+  ringModeGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    ringN = Number(btn.dataset.bands);
+    ringModeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    ringSel =
+      ringN === 4
+        ? ['brown', 'black', 'red', 'gold']
+        : ringN === 5
+          ? ['brown', 'black', 'black', 'red', 'brown']
+          : ['brown', 'black', 'black', 'red', 'brown', 'brown'];
+    updateRing();
+  });
+
+  ringBandsEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.ring-swatch');
+    if (!btn) return;
+    ringSel[Number(btn.dataset.i)] = btn.dataset.key!;
+    updateRing();
+  });
+
+  ringInputEl.addEventListener('input', updateRingCodes);
+  updateRing();
+  updateRingCodes();
 </script>
+
+<style is:global>
+  .ring-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    margin-right: 0.45rem;
+    vertical-align: -1px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    flex-shrink: 0;
+  }
+
+  .ring-dot-none {
+    background: repeating-conic-gradient(#64748b 0% 25%, #1e293b 0% 50%) 50% / 8px 8px;
+  }
+
+  .ring-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .ring-bands {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .ring-row-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+  }
+
+  .ring-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .ring-swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  .ring-swatch:hover {
+    transform: translateY(-1px);
+    border-color: var(--accent-cyan);
+  }
+
+  .ring-swatch.active {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+  }
+
+  .ring-swatch-none {
+    background: repeating-conic-gradient(#64748b 0% 25%, #1e293b 0% 50%) 50% / 8px 8px;
+  }
+
+  .ring-chip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .ring-chip .ring-dot {
+    margin-right: 0.3rem;
+  }
+
+  .ring-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+</style>
