@@ -1,3 +1,7 @@
+# Edit Notes
+after changes, don't build site
+- try visit if need: http://192.168.212.100:8500
+
 ## Development
 
 When starting the dev server, use background mode:

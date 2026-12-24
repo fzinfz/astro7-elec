@@ -18,9 +18,17 @@ const { prev, next } = getTopicNeighbors(slug);
 <BaseLayout title={topic.title} description={topic.summary} activePath={`/topics/${slug}`}>
   <div class="topic-shell">
     <aside class="topic-sidebar" aria-label="专题导航">
-      <a href="/" class="sidebar-link" style="margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600;">
-        <span>← 返回主页总览</span>
-      </a>
+      <div style="display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.5rem;">
+        <a href="/" class="sidebar-link" style="flex: 1; color: var(--text-primary); font-weight: 600;">
+          <span>← 返回主页</span>
+        </a>
+        <button type="button" class="sidebar-toggle-btn" data-sidebar-collapse title="收起侧栏" aria-label="收起侧栏">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m11 17-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="m18 17-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+      </button>
+      </div>
       {CATEGORIES.map((cat) => (
         <div>
           <div class="sidebar-cat">{cat.name}</div>
@@ -47,6 +55,13 @@ const { prev, next } = getTopicNeighbors(slug);
           <a href={`/#cat-${topic.categoryId}`} style="color: var(--text-secondary);">{category?.name}</a>
           <span>/</span>
           <span style="color: var(--accent-cyan);">{topic.shortTitle}</span>
+          <button type="button" class="sidebar-toggle-btn" data-sidebar-toggle title="收起侧栏" aria-label="收起侧栏">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m11 17-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="m18 17-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span data-sidebar-label>收起侧栏</span>
+          </button>
         </div>
 
         <h1 style="margin: 0 0 0.5rem; font-size: 1.6rem; line-height: 1.25;">{topic.title}</h1>
@@ -94,4 +109,45 @@ const { prev, next } = getTopicNeighbors(slug);
       </nav>
     </div>
   </div>
+
+  <script>
+    const SIDEBAR_KEY = 'topic-sidebar';
+    const root = document.documentElement;
+
+    function applySidebar(collapsed: boolean) {
+      root.setAttribute('data-sidebar', collapsed ? 'collapsed' : 'expanded');
+      const label = document.querySelector('[data-sidebar-label]');
+      if (label) label.textContent = collapsed ? '展开侧栏' : '收起侧栏';
+      document.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]').forEach((btn) => {
+        const text = collapsed ? '展开侧栏' : '收起侧栏';
+        btn.title = text;
+        btn.setAttribute('aria-label', text);
+      });
+    }
+
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(SIDEBAR_KEY) === '1';
+    } catch (e) {}
+    applySidebar(collapsed);
+
+    document.querySelectorAll<HTMLButtonElement>('[data-sidebar-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = root.getAttribute('data-sidebar') !== 'collapsed';
+        applySidebar(next);
+        try {
+          localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+        } catch (e) {}
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-sidebar-collapse]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applySidebar(true);
+        try {
+          localStorage.setItem(SIDEBAR_KEY, '1');
+        } catch (e) {}
+      });
+    });
+  </script>
 </BaseLayout>

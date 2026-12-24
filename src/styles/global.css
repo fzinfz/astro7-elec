@@ -611,6 +611,38 @@ table.data-table tbody tr:last-child td {
   min-width: 0;
 }
 
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.sidebar-toggle-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-cyan);
+}
+
+html[data-sidebar='collapsed'] .sidebar-toggle-btn svg {
+  transform: scaleX(-1);
+}
+
+html[data-sidebar='collapsed'] .topic-shell {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-sidebar='collapsed'] .topic-sidebar {
+  display: none;
+}
+
 .topic-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
