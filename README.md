@@ -9,7 +9,7 @@ npm run dev
 
 `npm run generate-types` 可随时重新生成 Worker 运行时类型；`tsconfig.json` 依赖该输出。
 
-## 17 大交互式知识点分页 + 外部专题
+## 18 大交互式知识点分页 + 外部专题
 1. **基础**
    - [awg-wire.astro](src/pages/topics/awg-wire.astro)：AWG 1–30 完整线径、截面积、每米电阻、额定/最大/熔断参考电流速查表，内置导线压降、发热功耗与载流安全实时计算器。
    - [led-specs.astro](src/pages/topics/led-specs.astro)：红外、红、橙、黄、普绿、翠绿、蓝、白、紫光 LED 正向压降与电流对照，支持发光颜色预览与 E24 限流电阻/封装选型计算。
@@ -28,6 +28,7 @@ npm run dev
    - [topologies.astro](src/pages/topics/topologies.astro)：反激、正激、推挽、LLC 谐振四种拓扑交互切换与原理框图对比，含功率范围、开关管应力与维修重点。
    - **外部专题**：[反激式开关电源 - ICE2A265](https://flyback.relec.tech/)：以子卡片外链形式挂载到「电源」分类，新标签页打开（`topics.ts` 中 `externalUrl` 字段）。
    - [uc3842.astro](src/pages/topics/uc3842.astro)：UC3842/3843/3844/3845 系列 UVLO 与占空比对比、8 脚引脚图解，互动计算振荡频率 `f≈1.72/(RT·CT)`、电流取样电阻、启动电阻与 VCC 电容，附不起振/打嗝/炸机连锁排查。
+   - [220v-led.astro](src/pages/topics/220v-led.astro)：220V AC 驱动红色 LED 指示灯的 5 种拓扑（电阻降压、半波整流、阻容降压、桥式滤波、变压器隔离）CircuitJS1 交互仿真浏览器，含参数对照表、`.circuitjs.txt` 下载与非隔离电路安全要点（电路文件在 [public/circuits/220v-led](public/circuits/220v-led/)）。
 4. **ESP32**
    - [esp8266-vs-esp32.astro](src/pages/topics/esp8266-vs-esp32.astro)：内核/存储/无线/片内外设/功耗全维度对比表（支持按维度筛选），含迁移、启动配置脚与供电烧录维修要点。
    - [open-drain-vs-push-pull.astro](src/pages/topics/open-drain-vs-push-pull.astro)：推挽/开漏/线与电平转换三套可切换电路图解、核心对比表、I2C 上拉电阻互动计算器与 ESP32 GPIO 模式配置。

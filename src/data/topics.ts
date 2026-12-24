@@ -218,6 +218,17 @@ export const TOPICS: Topic[] = [
     order: 36,
   },
   {
+    slug: '220v-led',
+    title: '220V AC + 红色 LED 指示灯电路仿真合集',
+    shortTitle: '220V LED 指示灯仿真',
+    categoryId: 'magnetics',
+    summary: '市电 220V 驱动单颗红色 LED 指示灯的 5 种典型拓扑（电阻降压、半波整流、阻容降压、桥式滤波、变压器隔离）CircuitJS1 交互仿真，含参数对照表与非隔离电路安全要点。',
+    tags: ['阻容降压', '电阻降压', '半波整流', 'X2安规电容', '隔离变压器'],
+    interactiveType: 'CircuitJS1 仿真合集',
+    difficulty: '实战',
+    order: 37,
+  },
+  {
     slug: 'esp8266-vs-esp32',
     title: 'ESP8266 vs ESP32 选型对比',
     shortTitle: 'ESP8266 vs ESP32',

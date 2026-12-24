@@ -1,0 +1,7 @@
+/circuits/*.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8
+
+/circuits/**/*.txt
+  Access-Control-Allow-Origin: *
+  Content-Type: text/plain; charset=utf-8

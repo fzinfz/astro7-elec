@@ -1,0 +1,333 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const circuits = [
+  {
+    id: '01',
+    file: '01_resistor_antiparallel_diode.circuitjs.txt',
+    title: '01. 电阻限流 + 反向并联二极管',
+    meta: 'R1 = 22 kΩ (≥2W) · D1 = 1N4007 · 半波平均 ~4.5 mA',
+    topology: '电阻限流 + 反向并联二极管',
+    parts: 'R1 = 22 kΩ (≥2W), D1 = 1N4007',
+    current: '半波平均 ~4.5 mA',
+    feature: '最简常见，D1 钳位反向电压保护 LED；电阻发热较大 (~1.1 W)',
+  },
+  {
+    id: '02',
+    file: '02_resistor_halfwave_rectifier.circuitjs.txt',
+    title: '02. 串联二极管半波整流 + 电阻',
+    meta: 'D1 = 1N4007 · R1 = 22 kΩ (≥2W) · 半波平均 ~4.5 mA',
+    topology: '串联二极管半波整流 + 电阻限流',
+    parts: 'D1 = 1N4007, R1 = 22 kΩ (≥2W)',
+    current: '半波平均 ~4.5 mA',
+    feature: 'D1 串联阻断反向高压；功耗与 #1 接近',
+  },
+  {
+    id: '03',
+    file: '03_capacitive_dropper_antiparallel.circuitjs.txt',
+    title: '03. 阻容降压 + 反向并联二极管',
+    meta: 'C1 = 0.22 µF (X2) // 1 MΩ · Rs = 470 Ω · 半波平均 ~6.8 mA',
+    topology: '阻容降压 + 反向并联二极管',
+    parts: 'C1 = 0.22 µF (X2), R_b = 1 MΩ, R_s = 470 Ω, D1 = 1N4007',
+    current: '半波平均 ~6.8 mA',
+    feature: '发热远低于纯电阻降压，适合小型常亮指示灯',
+  },
+  {
+    id: '04',
+    file: '04_capacitive_dropper_bridge_filter.circuitjs.txt',
+    title: '04. 阻容降压 + 桥式整流 + 滤波稳压',
+    meta: 'C1 = 0.22 µF · C2 = 47 µF · Z1 = 5.1V · 直流 ~9.7 mA',
+    topology: '阻容降压 + 桥式整流 + 滤波稳压',
+    parts: 'C1 = 0.22 µF (X2), R_b = 1 MΩ, R_s = 470 Ω, C2 = 47 µF, Z1 = 5.1V, R = 330 Ω',
+    current: '直流 ~9.7 mA',
+    feature: '全波整流 + 电容滤波，基本无 50Hz 频闪；Z1 限制过压',
+  },
+  {
+    id: '05',
+    file: '05_transformer_isolated_bridge.circuitjs.txt',
+    title: '05. 工频变压器隔离 + 桥式整流',
+    meta: 'T1 = 220V:9V · C1 = 100 µF · R1 = 1 kΩ · 隔离直流 ~9.4 mA',
+    topology: '工频变压器隔离 + 桥式整流',
+    parts: 'T1 = 220V:9V (ratio = 0.041), C1 = 100 µF, R1 = 1 kΩ',
+    current: '直流 ~9.4 mA',
+    feature: '电气隔离，最安全，适合教学与实验',
+  },
+];
+
+const base = '/circuits/220v-led/';
+---
+
+<TopicLayout slug="220v-led">
+  <!-- 安全提示 -->
+  <section class="panel">
+    <div class="callout callout-rose" style="margin: 0;">
+      <strong>安全提示：</strong>方案 01–04 为<strong>非隔离</strong>市电直连电路，实操存在触电风险。阻容降压电容
+      <code>C1</code> 必须选用 <strong>X2 安规电容</strong>（耐压 ≥275V AC）并并联泄放电阻；电阻降压方案需留足功率余量（≥2W–3W）与耐压等级。
+    </div>
+  </section>
+
+  <!-- CircuitJS1 仿真浏览器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">CircuitJS1 交互式仿真合集</h2>
+      <span class="badge badge-cyan">220V RMS / 50Hz / 311.13 Vpk</span>
+    </div>
+
+    <div class="sim-layout">
+      <aside class="sim-sidebar" id="circuit-list" aria-label="电路方案列表">
+        {circuits.map((c, idx) => (
+          <button
+            type="button"
+            class={`sim-card ${idx === 0 ? 'active' : ''}`}
+            data-id={c.id}
+            data-file={c.file}
+            data-title={c.title}
+          >
+            <div class="sim-card-title">{c.title}</div>
+            <div class="sim-card-meta">{c.meta}</div>
+          </button>
+        ))}
+      </aside>
+
+      <div class="sim-viewer">
+        <div class="sim-toolbar">
+          <span id="current-title" class="sim-current">{circuits[0].title}</span>
+          <div class="sim-actions">
+            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .txt</a>
+            <a id="external-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">在 Falstad 中打开 ↗</a>
+          </div>
+        </div>
+        <iframe id="sim-frame" title="CircuitJS1 Simulator" allow="fullscreen"></iframe>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>使用说明：</strong>如手动调整页面有效宽度后，电路图不居中，重新点击左侧切换拓扑方案；仿真器由
+      <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener" style="color: var(--accent-cyan); text-decoration: underline;">Falstad CircuitJS1</a>
+      在线加载；也可下载 <code>.circuitjs.txt</code> 后用离线版 CircuitJS1 打开（菜单 <code>File → Open File</code>）。仿真参数统一设定：市电
+      <strong>220V RMS / 50Hz</strong>，交流源峰值 <span class="mono">Vpk = 220×√2 ≈ 311.13 V</span>。
+    </div>
+  </section>
+
+  <!-- 方案对照表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">五种方案参数对照</h2>
+      <span class="badge badge-amber">拓扑速查</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>拓扑方案</th>
+            <th>关键元件</th>
+            <th>估算电流</th>
+            <th>特点</th>
+          </tr>
+        </thead>
+        <tbody>
+          {circuits.map((c) => (
+            <tr>
+              <td class="mono">{c.id}</td>
+              <td><strong>{c.topology}</strong></td>
+              <td class="mono" style="font-size: 0.82rem;">{c.parts}</td>
+              <td class="mono">{c.current}</td>
+              <td style="font-size: 0.86rem; color: var(--text-secondary);">{c.feature}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 实操安全要点 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">实操安全提示</h2>
+      <span class="badge badge-rose">市电危险</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-rose">
+        <strong>非隔离电路触电风险：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>方案 <strong>01–04</strong> 均为市电直连，整个电路都可能带有 220V 致命电压。</li>
+          <li>调试与封装时严禁直接触碰任何节点，通电测试建议使用隔离变压器。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-amber">
+        <strong>阻容降压安规要求：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li><code>C1</code> 必须选用 <strong>X2 安规电容</strong>（耐压 ≥275V AC）。</li>
+          <li>务必并联泄放电阻（如 <code>1 MΩ</code>），断电后泄放电容残余电荷。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-emerald">
+        <strong>电阻降压功率余量：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>方案 01、02 的限流电阻建议留足功率余量（≥2W–3W）。</li>
+          <li>注意电阻耐压等级，高压场合可串联多只电阻分压。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const base = '/circuits/220v-led/';
+  const listEl = document.getElementById('circuit-list')!;
+  const frameEl = document.getElementById('sim-frame') as HTMLIFrameElement;
+  const titleEl = document.getElementById('current-title')!;
+  const dlEl = document.getElementById('download-link') as HTMLAnchorElement;
+  const extEl = document.getElementById('external-link') as HTMLAnchorElement;
+  const cards = [...listEl.querySelectorAll<HTMLButtonElement>('.sim-card')];
+
+  function buildViewerUrl(relativeFile: string): string {
+    const absUrl = new URL(base + relativeFile, window.location.href).href;
+    return 'https://www.falstad.com/circuit/circuitjs.html?whiteBackground=false&startCircuitLink=' + encodeURIComponent(absUrl);
+  }
+
+  function selectCircuit(index: number): void {
+    const card = cards[index];
+    if (!card) return;
+    const id = card.dataset.id ?? '';
+    const file = card.dataset.file ?? '';
+    const title = card.dataset.title ?? '';
+
+    const viewerUrl = buildViewerUrl(file);
+    titleEl.textContent = title;
+    dlEl.href = base + file;
+    extEl.href = viewerUrl;
+    frameEl.src = viewerUrl;
+
+    cards.forEach((btn, i) => btn.classList.toggle('active', i === index));
+    history.replaceState(null, '', '#' + id);
+  }
+
+  cards.forEach((btn, index) => {
+    btn.addEventListener('click', () => selectCircuit(index));
+  });
+
+  const initialHash = window.location.hash.replace('#', '');
+  const initialIndex = Math.max(0, cards.findIndex((c) => c.dataset.id === initialHash));
+  selectCircuit(initialIndex);
+</script>
+
+<style>
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sim-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .sim-card {
+    text-align: left;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+
+  .sim-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  .sim-card.active {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .sim-card-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-card-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .sim-viewer {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #ffffff;
+    min-height: 620px;
+    color: #1a2333;
+  }
+
+  .sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 0.65rem 0.9rem;
+    background: #f1f5f9;
+    border-bottom: 1px solid #d3dae6;
+    font-size: 0.84rem;
+  }
+
+  .sim-current {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sim-actions .btn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .sim-actions .btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .sim-actions .btn-primary {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #0369a1;
+  }
+
+  .sim-viewer iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    min-height: 560px;
+    background: #ffffff;
+  }
+</style>
