@@ -109,6 +109,97 @@ const base = '/circuits/220v-led/';
     </div>
   </section>
 
+  <!-- 阻容降压互动计算器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">阻容降压互动计算器（V<sub>AC</sub> / C ↔ I）</h2>
+      <span class="badge badge-violet">X<sub>C</sub> = 1 / (2πfC)</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
+      <div class="seg-group" id="cd-mode">
+        <button class="seg-btn active" data-mode="calc-i" type="button">已知 V<sub>AC</sub> / C → 算 I</button>
+        <button class="seg-btn" data-mode="calc-c" type="button">已知 V<sub>AC</sub> / I → 配 C</button>
+      </div>
+      <div class="seg-group" id="cd-wave">
+        <button class="seg-btn active" data-wave="half" type="button">半波平均电流</button>
+        <button class="seg-btn" data-wave="rms" type="button">正弦有效值</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;">
+      <button class="btn btn-preset-v" data-preset-v="110" type="button">110 V</button>
+      <button class="btn btn-preset-v" data-preset-v="220" type="button">220 V</button>
+      <button class="btn btn-preset-v" data-preset-v="236" type="button">236 V</button>
+      <button class="btn btn-preset-c" data-preset-c="0.1" type="button">0.1 µF</button>
+      <button class="btn btn-preset-c" data-preset-c="0.22" type="button">0.22 µF</button>
+      <button class="btn btn-preset-c" data-preset-c="0.33" type="button">0.33 µF</button>
+      <button class="btn btn-preset-c" data-preset-c="0.47" type="button">0.47 µF</button>
+      <button class="btn btn-preset-c" data-preset-c="1" type="button">1 µF</button>
+      <button class="btn btn-preset-i" data-preset-i="5" type="button">5 mA</button>
+      <button class="btn btn-preset-i" data-preset-i="10" type="button">10 mA</button>
+      <button class="btn btn-preset-i" data-preset-i="15" type="button">15 mA</button>
+      <button class="btn btn-preset-i" data-preset-i="20" type="button">20 mA</button>
+      <button class="btn btn-preset-i" data-preset-i="25" type="button">25 mA</button>
+      <button class="btn btn-preset-i" data-preset-i="30" type="button">30 mA</button>
+      <button class="btn btn-reset" id="cd-reset" type="button">重置</button>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="cd-v">交流电压 V<sub>AC</sub> (RMS) <span class="mono" id="cd-lbl-v">220 V</span></label>
+        <input id="cd-v" type="range" min="12" max="380" step="1" value="220" />
+      </div>
+      <div class="field">
+        <label for="cd-f">频率 f <span class="mono" id="cd-lbl-f">50 Hz</span></label>
+        <input id="cd-f" type="range" min="40" max="400" step="5" value="50" />
+      </div>
+      <div class="field">
+        <label for="cd-c">电容容值 C <span class="mono" id="cd-lbl-c">0.22 µF</span></label>
+        <input id="cd-c" type="range" min="0.01" max="2.2" step="0.01" value="0.22" />
+      </div>
+      <div class="field">
+        <label for="cd-i">目标电流 I <span class="mono" id="cd-lbl-i">5 mA</span></label>
+        <input id="cd-i" type="range" min="5" max="50" step="5" value="5" disabled />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">容抗 X<sub>C</sub></div>
+        <div class="kpi-value" id="cd-res-xc" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub">X<sub>C</sub> = 1 / (2πfC)，频率越高 / 容值越大则容抗越小</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" id="cd-res-i-label">半波平均电流 I<sub>avg</sub></div>
+        <div class="kpi-value" id="cd-res-i" style="color: var(--accent-emerald);">—</div>
+        <div class="kpi-sub" id="cd-res-i-sub">与方案 03 的标注一致（~6.8 mA @ 0.22 µF）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">峰值电流 I<sub>pk</sub> / 有效值 I<sub>rms</sub></div>
+        <div class="kpi-value" id="cd-res-ipeak" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub" id="cd-res-irms">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">建议电容规格</div>
+        <div class="kpi-value" id="cd-res-part" style="font-size: 1.05rem; color: var(--accent-violet);">—</div>
+        <div class="kpi-sub" id="cd-res-part-sub">市电直连必须用 X2 安规电容</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;" id="cd-advice">
+      拖动上方滑块即可实时计算；模式二可反推所需容值。默认参数与方案 03（C = 0.22 µF、50 Hz、220 V）对齐。
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 0.75rem;">
+      <strong>估算口径：</strong>电流按理想电容限流计算
+      <span class="mono">I<sub>rms</sub> = V<sub>AC</sub> / X<sub>C</sub> = 2πf·C·V</span>；
+      <strong>半波平均</strong>（LED + 反并联二极管指示灯常用口径）取
+      <span class="mono">I<sub>avg</sub> = I<sub>pk</sub> / π = √2·V / (π·X<sub>C</sub>)</span>。
+      实际负载压降（LED V<sub>F</sub> ≈ 2 V）、串联电阻 <code>Rs</code> 与二极管压降会略降电流，220 V 市电下影响约 1% 量级；小电压输入（如 12–24 V）时请预留余量。
+    </div>
+  </section>
+
   <!-- 方案对照表 -->
   <section class="panel">
     <div class="panel-header">
@@ -215,9 +306,225 @@ const base = '/circuits/220v-led/';
   const initialHash = window.location.hash.replace('#', '');
   const initialIndex = Math.max(0, cards.findIndex((c) => c.dataset.id === initialHash));
   selectCircuit(initialIndex);
+
+  // ---- 阻容降压互动计算器 ----
+  const cdModeGroup = document.getElementById('cd-mode')!;
+  const cdWaveGroup = document.getElementById('cd-wave')!;
+  const cdV = document.getElementById('cd-v') as HTMLInputElement;
+  const cdF = document.getElementById('cd-f') as HTMLInputElement;
+  const cdC = document.getElementById('cd-c') as HTMLInputElement;
+  const cdI = document.getElementById('cd-i') as HTMLInputElement;
+  const cdLblV = document.getElementById('cd-lbl-v')!;
+  const cdLblF = document.getElementById('cd-lbl-f')!;
+  const cdLblC = document.getElementById('cd-lbl-c')!;
+  const cdLblI = document.getElementById('cd-lbl-i')!;
+  const cdXc = document.getElementById('cd-res-xc')!;
+  const cdILabel = document.getElementById('cd-res-i-label')!;
+  const cdIRes = document.getElementById('cd-res-i')!;
+  const cdISub = document.getElementById('cd-res-i-sub')!;
+  const cdIPeak = document.getElementById('cd-res-ipeak')!;
+  const cdIRms = document.getElementById('cd-res-irms')!;
+  const cdPart = document.getElementById('cd-res-part')!;
+  const cdPartSub = document.getElementById('cd-res-part-sub')!;
+  const cdAdvice = document.getElementById('cd-advice')!;
+
+  let cdCalcMode: 'calc-i' | 'calc-c' = 'calc-i';
+  let cdWave: 'half' | 'rms' = 'half';
+
+  function formatOhm(x: number): string {
+    if (x >= 1e6) return `${(x / 1e6).toFixed(2)} MΩ`;
+    if (x >= 1e3) return `${(x / 1e3).toFixed(2)} kΩ`;
+    return `${x.toFixed(1)} Ω`;
+  }
+
+  function formatMa(a: number): string {
+    return `${(a * 1e3).toFixed(2)} mA`;
+  }
+
+  function updateCd(): void {
+    const v = Math.max(1, Number(cdV.value) || 220);
+    const f = Math.max(1, Number(cdF.value) || 50);
+    const iTargetA = Math.max(1e-6, (Number(cdI.value) || 6.8) / 1e3);
+
+    // C 单位 µF
+    let cUf = Math.max(0.001, Number(cdC.value) || 0.22);
+    if (cdCalcMode === 'calc-c') {
+      // 半波平均：I_avg = 2√2·f·C·V  →  C = I / (2√2·f·V)
+      // 有效值：  I_rms = 2π·f·C·V   →  C = I / (2π·f·V)
+      const denom = cdWave === 'half' ? 2 * Math.SQRT2 * f * v : 2 * Math.PI * f * v;
+      cUf = (iTargetA / denom) * 1e6;
+      cUf = Math.min(2.2, Math.max(0.01, cUf));
+      cdC.value = String(Number(cUf.toFixed(2)));
+      cUf = Number(cdC.value);
+    }
+
+    const c = cUf * 1e-6;
+    const xc = 1 / (2 * Math.PI * f * c);
+    const iRms = v / xc;
+    const iPk = Math.SQRT2 * iRms;
+    const iHalfAvg = iPk / Math.PI;
+    const iMain = cdWave === 'half' ? iHalfAvg : iRms;
+
+    cdLblV.textContent = `${v} V`;
+    cdLblF.textContent = `${f} Hz`;
+    cdLblC.textContent = `${cUf.toFixed(2)} µF`;
+    cdLblI.textContent = formatMa(cdCalcMode === 'calc-c' ? iTargetA : iMain);
+
+    cdXc.textContent = formatOhm(xc);
+    cdILabel.textContent = cdWave === 'half' ? '半波平均电流 I avg' : '正弦有效值电流 I rms';
+    cdIRes.textContent = formatMa(iMain);
+    cdISub.textContent =
+      cdCalcMode === 'calc-c'
+        ? `按目标 ${formatMa(iTargetA)} 反推 C ≈ ${cUf.toFixed(2)} µF`
+        : `公式：${cdWave === 'half' ? 'I avg = √2·V / (π·X C)' : 'I rms = V / X C'}`;
+    cdIPeak.textContent = formatMa(iPk);
+    cdIRms.textContent = `I rms = ${formatMa(iRms)} · 无功 Q ≈ ${(v * iRms).toFixed(2)} VA`;
+
+    const vPk = Math.SQRT2 * v;
+    cdPart.textContent = `C = ${cUf.toFixed(2)} µF · X2`;
+    cdPartSub.textContent =
+      vPk <= 275
+        ? `峰值 ${vPk.toFixed(0)} V，选 275V AC X2；并联 1 MΩ 泄放电阻`
+        : `峰值 ${vPk.toFixed(0)} V 超 275V X2 常规范围，需串联分压或提高电容等级`;
+
+    if (v >= 100) {
+      cdAdvice.innerHTML =
+        '<strong>市电应用：</strong>当前为非隔离阻容降压估算，调试必须隔离变压器 + 单手操作；电容务必 X2 安规并联泄放电阻（1 MΩ）。' +
+        `峰值电压约 <span class="mono">${vPk.toFixed(1)} V</span>，I pk = <span class="mono">${formatMa(iPk)}</span>。`;
+    } else {
+      cdAdvice.innerHTML =
+        '<strong>低压输入：</strong>LED 正向压降与二极管压降占比上升，实际电流会低于理论值，建议在仿真中用 CircuitJS1 核对；串联电阻 Rs（如 470 Ω）用于抑制上电浪涌。';
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('.btn-preset-c').forEach((el) => {
+      el.style.display = cdCalcMode === 'calc-c' ? 'none' : '';
+    });
+    document.querySelectorAll<HTMLButtonElement>('.btn-preset-i').forEach((el) => {
+      el.style.display = cdCalcMode === 'calc-i' ? 'none' : '';
+    });
+  }
+
+  cdModeGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    cdCalcMode = (btn.dataset.mode as 'calc-i' | 'calc-c') || 'calc-i';
+    cdModeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    cdC.disabled = cdCalcMode === 'calc-c';
+    cdI.disabled = cdCalcMode !== 'calc-c';
+    updateCd();
+  });
+
+  cdWaveGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    cdWave = (btn.dataset.wave as 'half' | 'rms') || 'half';
+    cdWaveGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateCd();
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset-v]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cdV.value = btn.dataset.presetV || '220';
+      updateCd();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset-c]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cdCalcMode = 'calc-i';
+      cdModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', (b as HTMLElement).dataset.mode === 'calc-i');
+      });
+      cdC.disabled = false;
+      cdI.disabled = true;
+      cdC.value = btn.dataset.presetC || '0.22';
+      updateCd();
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-preset-i]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      cdCalcMode = 'calc-c';
+      cdModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+        b.classList.toggle('active', (b as HTMLElement).dataset.mode === 'calc-c');
+      });
+      cdC.disabled = true;
+      cdI.disabled = false;
+      cdI.value = btn.dataset.presetI || '5';
+      updateCd();
+    });
+  });
+
+  document.getElementById('cd-reset')!.addEventListener('click', () => {
+    cdCalcMode = 'calc-i';
+    cdWave = 'half';
+    cdModeGroup.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.toggle('active', (b as HTMLElement).dataset.mode === 'calc-i');
+    });
+    cdWaveGroup.querySelectorAll('.seg-btn').forEach((b) => {
+      b.classList.toggle('active', (b as HTMLElement).dataset.wave === 'half');
+    });
+    cdV.value = '220';
+    cdF.value = '50';
+    cdC.value = '0.22';
+    cdI.value = '5';
+    cdC.disabled = false;
+    cdI.disabled = true;
+    updateCd();
+  });
+
+  [cdV, cdF, cdC, cdI].forEach((el) => el.addEventListener('input', updateCd));
+  updateCd();
 </script>
 
 <style>
+  .btn-preset-v {
+    border-color: rgba(56, 189, 248, 0.5);
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .btn-preset-v:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  .btn-preset-c {
+    border-color: rgba(251, 191, 36, 0.5);
+    color: var(--accent-amber);
+    background: rgba(251, 191, 36, 0.1);
+  }
+
+  .btn-preset-c:hover {
+    border-color: var(--accent-amber);
+    background: rgba(251, 191, 36, 0.2);
+  }
+
+  .btn-preset-i {
+    border-color: rgba(52, 211, 153, 0.5);
+    color: var(--accent-emerald);
+    background: rgba(52, 211, 153, 0.1);
+  }
+
+  .btn-preset-i:hover {
+    border-color: var(--accent-emerald);
+    background: rgba(52, 211, 153, 0.2);
+  }
+
+  .btn-reset {
+    margin-left: auto;
+    border-color: rgba(251, 113, 133, 0.5);
+    color: var(--accent-rose);
+    background: rgba(251, 113, 133, 0.1);
+  }
+
+  .btn-reset:hover {
+    border-color: var(--accent-rose);
+    background: rgba(251, 113, 133, 0.2);
+  }
+
   .sim-layout {
     display: grid;
     grid-template-columns: 290px minmax(0, 1fr);
