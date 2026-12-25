@@ -81,6 +81,19 @@ const {
               <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
             </svg>
           </a>
+
+          <div class="ext-menu">
+            <button type="button" class="nav-pill ext-menu-summary" aria-haspopup="true" aria-expanded="false">
+              外站
+              <svg class="ext-menu-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="ext-menu-list">
+              <a href="https://www.digikey.cn/zh/resources/online-conversion-calculators" target="_blank" rel="noopener noreferrer">DigiKey换算器</a>
+              <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener noreferrer">CircuitJS1仿真器</a>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -118,6 +131,48 @@ const {
     </footer>
 
     <script>
+      // 外站菜单：悬停展开/移出收起；点击「外站」展开或收起；点外部收起
+      document.querySelectorAll<HTMLElement>('.ext-menu').forEach((menu) => {
+        const btn = menu.querySelector<HTMLButtonElement>('.ext-menu-summary');
+        if (!btn) return;
+
+        let pinned = false;
+        let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+
+        const setOpen = (open: boolean) => {
+          menu.classList.toggle('open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+
+        menu.addEventListener('mouseenter', () => {
+          clearTimeout(hoverTimer);
+          setOpen(true);
+        });
+        menu.addEventListener('mouseleave', () => {
+          hoverTimer = setTimeout(() => {
+            if (!pinned) setOpen(false);
+          }, 80);
+        });
+
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (menu.classList.contains('open')) {
+            pinned = false;
+            setOpen(false);
+          } else {
+            pinned = true;
+            setOpen(true);
+          }
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!menu.contains(e.target as Node)) {
+            pinned = false;
+            setOpen(false);
+          }
+        });
+      });
+
       const widthRange = document.getElementById('page-width-range') as HTMLInputElement | null;
       const widthLabel = document.getElementById('page-width-label');
       const widthModeGroup = document.getElementById('width-mode-group');

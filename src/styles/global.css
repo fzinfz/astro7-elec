@@ -245,6 +245,91 @@ code, pre, .mono {
   border-color: var(--border-subtle);
 }
 
+/* 外站下拉菜单（状态由 JS 切换 open） */
+.ext-menu {
+  position: relative;
+}
+
+.ext-menu-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  user-select: none;
+  font: inherit;
+  background: transparent;
+}
+
+.ext-menu:hover .ext-menu-summary,
+.ext-menu:focus-within .ext-menu-summary,
+.ext-menu.open .ext-menu-summary {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border-color: var(--border-subtle);
+}
+
+.ext-menu:hover .ext-menu-caret,
+.ext-menu:focus-within .ext-menu-caret,
+.ext-menu.open .ext-menu-caret {
+  transform: rotate(180deg);
+}
+
+.ext-menu-caret {
+  transition: transform 0.15s ease;
+}
+
+.ext-menu-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 11rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+/* 填充触发器与面板之间的悬停空隙 */
+.ext-menu-list::before {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  left: 0;
+  right: 0;
+  height: 0.5rem;
+}
+
+.ext-menu.open .ext-menu-list {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ext-menu-list a {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  text-align: right;
+  transition: all 0.15s ease;
+}
+
+.ext-menu-list a:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
 /* Containers：默认流式布局 + 1320px 上限；手动模式按屏幕宽度百分比 */
 .container {
   width: 100%;
