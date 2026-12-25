@@ -75,7 +75,7 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
               >
                 <div class="topic-card-top">
                   <span class="mono" style={`font-size: 0.78rem; color: ${cat.accent}; font-weight: 600;`}>
-                    #{String(topic.order).padStart(2, '0')} · {topic.interactiveType}
+                    {topic.interactiveType}
                   </span>
                   <span class="badge">{topic.difficulty}</span>
                 </div>
