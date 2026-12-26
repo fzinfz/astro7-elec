@@ -1,0 +1,632 @@
+---
+import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const circuits = [
+  {
+    id: '01',
+    file: '01_mp2307_3v3_3a_typical.circuitjs.txt',
+    title: '01. 典型应用：12V → 3.3V / 3A（PDF 第 1 页）',
+    meta: 'L1 = 10 µH · C2 = 44 µF (2×22 µF) · R1 = 26.1 kΩ · R2 = 10 kΩ · f = 340 kHz',
+    vin: '12 V',
+    vout: '3.3 V',
+    iout: '3.0 A',
+    r1r2: '26.1 kΩ / 10 kΩ',
+    duty: '≈ 28.2%',
+    note: '对应 MP2307 Rev.1.9 第 1 页 TYPICAL APPLICATION（Rds(on)=100 mΩ 等效模型）',
+  },
+  {
+    id: '02',
+    file: '02_mp2307_5v_2a.circuitjs.txt',
+    title: '02. 常用 5V 配置：12V → 5.0V / 2A（表 1）',
+    meta: 'L1 = 10 µH · C2 = 44 µF · R1 = 44.2 kΩ · R2 = 10 kΩ · RL = 2.5 Ω',
+    vin: '12 V',
+    vout: '5.0 V',
+    iout: '2.0 A',
+    r1r2: '44.2 kΩ / 10 kΩ',
+    duty: '≈ 42.4%',
+    note: '对应手册第 7 页 Table 1 推荐阻值，V_FB ≈ 0.923 V',
+  },
+  {
+    id: '03',
+    file: '03_mp2307_12v_vin23v.circuitjs.txt',
+    title: '03. 满压输入：23V → 12V / 1.5A（表 1）',
+    meta: 'L1 = 10 µH · C2 = 44 µF · R1 = 121 kΩ · R2 = 10 kΩ · RL = 8.0 Ω',
+    vin: '23 V',
+    vout: '12.0 V',
+    iout: '1.5 A',
+    r1r2: '121 kΩ / 10 kΩ',
+    duty: '≈ 52.5%',
+    note: '演示最高工作输入 23 V 下的电感电流纹波（ΔI_L ≈ 1.69 A_pp）',
+  },
+];
+
+const bom = [
+  { ref: 'C1', value: '10 µF / 25 V ×2', role: '输入滤波电容（陶瓷 X5R/X7R）', note: '靠近 Pin 2 (IN) 与 GND，承受断续输入电流' },
+  { ref: 'R4', value: '100 kΩ', role: 'EN 上拉电阻', note: '接 IN 到 Pin 7 (EN)，实现上电自动启动' },
+  { ref: 'C4', value: '0.1 µF', role: '软启动电容 C_SS', note: '接 Pin 8 (SS) 到 GND，6 µA 充电约 15 ms 软启动' },
+  { ref: 'C5', value: '10 nF (0.01 µF)', role: '自举电容 C_BS', note: '接 Pin 1 (BS) 与 Pin 3 (SW) 之间，驱动高边 N-MOS' },
+  { ref: 'L1', value: '10 µH / 4 A', role: '储能滤波电感', note: '饱和电流需大于峰值电流 I_LP，直流电阻越低效率越高' },
+  { ref: 'C2', value: '22 µF / 6.3 V ×2', role: '输出滤波电容（低 ESR 陶瓷）', note: '输出纹波极低，支持纯陶瓷电容稳定工作' },
+  { ref: 'R1 / R2', value: '26.1 kΩ / 10 kΩ (1%)', role: '输出反馈分压', note: 'V_FB = 0.925 V，设定 V_OUT = 3.3 V' },
+  { ref: 'C3 / R3', value: '3.9 nF + 6.8 kΩ', role: 'COMP 环路补偿网络', note: '串联接 Pin 6 (COMP) 到 GND，设定零点/穿越频率' },
+];
+
+const base = '/circuits/mp2307/';
+---
+
+<TopicLayout slug="mp2307">
+  <!-- 核心指标概览 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">MP2307 核心参数（Rev. 1.9 数据手册）</h2>
+      <a
+        href="https://cdn-shop.adafruit.com/datasheets/MP2307_r1.9.pdf"
+        target="_blank"
+        rel="noopener"
+        class="badge badge-cyan"
+        style="text-decoration: none;"
+      >
+        MP2307_r1.9.pdf ↗
+      </a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">输入电压 V<sub>IN</sub></div>
+        <div class="kpi-value" style="color: var(--accent-cyan);">4.75–23 V</div>
+        <div class="kpi-sub">绝对最大耐压 +26 V；UVLO 约 4.05 V 开启</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">输出电流 / 电压</div>
+        <div class="kpi-value" style="color: var(--accent-emerald);">3 A / 0.925–20 V</div>
+        <div class="kpi-sub">峰值限流典型 4.0 A；内置 100 mΩ 同步 N-MOS</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">开关频率 f<sub>OSC</sub></div>
+        <div class="kpi-value" style="color: var(--accent-amber);">340 kHz</div>
+        <div class="kpi-sub">固定频率；短路时降至 110 kHz 折返保护</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">反馈基准 V<sub>FB</sub></div>
+        <div class="kpi-value" style="color: var(--accent-violet);">0.925 V</div>
+        <div class="kpi-sub">典型值 ±2.7%（0.900–0.950 V）；最高效率 95%</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>定位与原理：</strong>MP2307 是 MPS 推出的单片<strong>电流模式同步整流降压（Buck）</strong>稳压芯片，内置上下两颗
+      <code>100 mΩ</code> 功率 N-MOSFET，外围元件极少，常用于 12 V / 19 V 转 5 V / 3.3 V 的板载电源与 DIY 降压模块。
+    </div>
+  </section>
+
+  <!-- CircuitJS1 仿真浏览器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">CircuitJS1 交互式电路仿真（PDF 第 1 页 TYPICAL APPLICATION）</h2>
+      <span class="badge badge-cyan">340 kHz · 同步 Buck 等效模型</span>
+    </div>
+
+    <div class="sim-layout">
+      <aside class="sim-sidebar" id="circuit-list" aria-label="MP2307 仿真方案列表">
+        {circuits.map((c, idx) => (
+          <button
+            type="button"
+            class={`sim-card ${idx === 0 ? 'active' : ''}`}
+            data-id={c.id}
+            data-file={c.file}
+            data-title={c.title}
+          >
+            <div class="sim-card-title">{c.title}</div>
+            <div class="sim-card-meta">{c.meta}</div>
+          </button>
+        ))}
+      </aside>
+
+      <div class="sim-viewer">
+        <div class="sim-toolbar">
+          <span id="current-title" class="sim-current">{circuits[0].title}</span>
+          <div class="sim-actions">
+            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .txt</a>
+            <a id="external-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">在 Falstad 中打开 ↗</a>
+          </div>
+        </div>
+        <iframe id="sim-frame" title="MP2307 CircuitJS1 Simulator" allow="fullscreen"></iframe>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>模型说明：</strong>Falstad CircuitJS1 无内置 <code>MP2307</code> 宏模型，此处以 <strong>340 kHz PWM 方波源（SW 节点）+ 串联 <code>0.1 Ω</code>（对应内置 MOSFET R<sub>DS(on)</sub>）</strong>
+      精确等效同步整流功率级，外围 <code>L1=10 µH</code>、<code>C2=44 µF</code>、<code>R1/R2</code> 分压与负载完全按手册取值，并预设稳态初始值以直接观察电感三角波纹波与输出电压。
+      下方示波器默认显示：① <code>V_SW</code> 开关波形；② <code>I_L1</code> 电感电流；③ <code>V_OUT</code> 输出电压。
+      如调整窗口宽度后电路图不居中，重新点击左侧方案即可。
+    </div>
+  </section>
+
+  <!-- 典型应用 BOM 与 Table 1 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">PDF 第 1 页 TYPICAL APPLICATION 元件清单（3.3 V / 3 A）</h2>
+      <span class="badge badge-emerald">EV2307DN-00A</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>位号</th>
+            <th>手册推荐值</th>
+            <th>功能</th>
+            <th>选型与布局要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bom.map((b) => (
+            <tr>
+              <td class="mono"><strong>{b.ref}</strong></td>
+              <td class="mono">{b.value}</td>
+              <td>{b.role}</td>
+              <td style="font-size: 0.86rem; color: var(--text-secondary);">{b.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8 脚引脚定义 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">SOIC8N（带散热焊盘）8 脚定义（手册第 2 / 5 页）</h2>
+      <span class="badge badge-amber">Exposed Pad → GND</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div class="scope-box">
+        <svg viewBox="0 0 360 270" xmlns="http://www.w3.org/2000/svg">
+          <text x="180" y="20" fill="#fbbf24" font-size="12" font-family="monospace" text-anchor="middle" font-weight="bold">MP2307DN (SOIC8N 俯视图)</text>
+
+          <!-- chip body -->
+          <rect x="105" y="42" width="150" height="190" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2" />
+          <!-- exposed pad indicator -->
+          <rect x="135" y="72" width="90" height="130" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" />
+          <text x="180" y="132" fill="#94a3b8" font-size="11" text-anchor="middle" font-family="monospace">MP2307</text>
+          <text x="180" y="148" fill="#64748b" font-size="9.5" text-anchor="middle" font-family="monospace">Exposed Pad</text>
+          <text x="180" y="162" fill="#64748b" font-size="9.5" text-anchor="middle" font-family="monospace">(接 Pin 4 GND)</text>
+          <!-- pin 1 dot -->
+          <circle cx="122" cy="58" r="4" fill="#fbbf24" />
+
+          <!-- left pins 1-4 top→bottom -->
+          <line x1="75" y1="72" x2="105" y2="72" stroke="#38bdf8" stroke-width="2.5" />
+          <line x1="75" y1="117" x2="105" y2="117" stroke="#38bdf8" stroke-width="2.5" />
+          <line x1="75" y1="162" x2="105" y2="162" stroke="#38bdf8" stroke-width="2.5" />
+          <line x1="75" y1="207" x2="105" y2="207" stroke="#38bdf8" stroke-width="2.5" />
+          <text x="68" y="76" fill="#38bdf8" font-size="11" text-anchor="end" font-family="monospace">1 BS</text>
+          <text x="68" y="121" fill="#38bdf8" font-size="11" text-anchor="end" font-family="monospace">2 IN</text>
+          <text x="68" y="166" fill="#38bdf8" font-size="11" text-anchor="end" font-family="monospace">3 SW</text>
+          <text x="68" y="211" fill="#38bdf8" font-size="11" text-anchor="end" font-family="monospace">4 GND</text>
+
+          <!-- right pins 8-5 top→bottom -->
+          <line x1="255" y1="72" x2="285" y2="72" stroke="#34d399" stroke-width="2.5" />
+          <line x1="255" y1="117" x2="285" y2="117" stroke="#34d399" stroke-width="2.5" />
+          <line x1="255" y1="162" x2="285" y2="162" stroke="#34d399" stroke-width="2.5" />
+          <line x1="255" y1="207" x2="285" y2="207" stroke="#34d399" stroke-width="2.5" />
+          <text x="292" y="76" fill="#34d399" font-size="11" font-family="monospace">8 SS</text>
+          <text x="292" y="121" fill="#34d399" font-size="11" font-family="monospace">7 EN</text>
+          <text x="292" y="166" fill="#34d399" font-size="11" font-family="monospace">6 COMP</text>
+          <text x="292" y="211" fill="#34d399" font-size="11" font-family="monospace">5 FB</text>
+
+          <text x="180" y="254" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="monospace">θJA = 50 °C/W · θJC = 10 °C/W · 最大功耗 2 W (@25°C)</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>脚号</th><th>名称</th><th>功能与接线要点</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">1</td><td class="mono">BS</td><td>高边 N-MOS 栅极自举驱动；与 SW 之间接 ≥10 nF 电容</td></tr>
+            <tr><td class="mono">2</td><td class="mono">IN</td><td>电源输入（4.75–23 V）；紧贴芯片放低 ESR 陶瓷去耦电容</td></tr>
+            <tr><td class="mono">3</td><td class="mono">SW</td><td>开关节点，接输出电感 L1（及可选续流肖特基二极管）</td></tr>
+            <tr><td class="mono">4</td><td class="mono">GND</td><td>功率/信号地；背面散热焊盘必须焊至 Pin 4 同网络大铜皮</td></tr>
+            <tr><td class="mono">5</td><td class="mono">FB</td><td>反馈输入，内部基准 0.925 V；超过 1.1 V 触发 OVP 关断</td></tr>
+            <tr><td class="mono">6</td><td class="mono">COMP</td><td>误差放大器输出，串联 RC（3.9 nF + 6.8 kΩ）到地补偿</td></tr>
+            <tr><td class="mono">7</td><td class="mono">EN</td><td>使能输入；&lt;1.1 V 关断（静态 &lt;1 µA），100 kΩ 上拉至 IN 自启</td></tr>
+            <tr><td class="mono">8</td><td class="mono">SS</td><td>软启动控制；0.1 µF 约 15 ms，悬空则禁用软启动</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 互动参数计算器 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">MP2307 参数互动计算器（分压 / 电感 / 纹波）</h2>
+      <span class="badge badge-violet">手册第 7–8 页公式</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem;">
+      <button class="btn btn-preset" data-vout="1.8" data-vin="12" data-iout="2" type="button">1.8 V</button>
+      <button class="btn btn-preset" data-vout="2.5" data-vin="12" data-iout="2" type="button">2.5 V</button>
+      <button class="btn btn-preset" data-vout="3.3" data-vin="12" data-iout="3" type="button">3.3 V / 3 A（默认）</button>
+      <button class="btn btn-preset" data-vout="5" data-vin="12" data-iout="2" type="button">5.0 V / 2 A</button>
+      <button class="btn btn-preset" data-vout="12" data-vin="23" data-iout="1.5" type="button">12 V / 1.5 A</button>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="mp-vin">输入电压 V<sub>IN</sub> (V) <span class="mono" id="mp-lbl-vin">12.0 V</span></label>
+        <input id="mp-vin" type="range" min="4.75" max="23" step="0.25" value="12" />
+      </div>
+      <div class="field">
+        <label for="mp-vout">目标输出 V<sub>OUT</sub> (V) <span class="mono" id="mp-lbl-vout">3.3 V</span></label>
+        <input id="mp-vout" type="range" min="0.925" max="20" step="0.05" value="3.3" />
+      </div>
+      <div class="field">
+        <label for="mp-iout">负载电流 I<sub>LOAD</sub> (A) <span class="mono" id="mp-lbl-iout">3.0 A</span></label>
+        <input id="mp-iout" type="range" min="0.1" max="3.0" step="0.1" value="3.0" />
+      </div>
+      <div class="field">
+        <label for="mp-l">电感感值 L (µH) <span class="mono" id="mp-lbl-l">10 µH</span></label>
+        <input id="mp-l" type="range" min="2.2" max="47" step="0.5" value="10" />
+      </div>
+      <div class="field">
+        <label for="mp-c2">输出电容 C<sub>2</sub> (µF) <span class="mono" id="mp-lbl-c2">44 µF</span></label>
+        <input id="mp-c2" type="range" min="10" max="220" step="2" value="44" />
+      </div>
+      <div class="field">
+        <label for="mp-r2">下分压电阻 R<sub>2</sub> (kΩ) <span class="mono" id="mp-lbl-r2">10 kΩ</span></label>
+        <input id="mp-r2" type="range" min="4.7" max="100" step="0.1" value="10" />
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top: 1.15rem;">
+      <div class="kpi-card">
+        <div class="kpi-label">上分压电阻 R<sub>1</sub></div>
+        <div class="kpi-value" id="mp-res-r1" style="color: var(--accent-cyan);">—</div>
+        <div class="kpi-sub">R<sub>1</sub> = R<sub>2</sub> × (V<sub>OUT</sub> / 0.925 − 1)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">占空比 D（理论）</div>
+        <div class="kpi-value" id="mp-res-d" style="color: var(--accent-amber);">—</div>
+        <div class="kpi-sub" id="mp-res-d-sub">上限 90%（V<sub>FB</sub>=1.0 V）</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">电感纹波 ΔI<sub>L</sub> / 峰值 I<sub>LP</sub></div>
+        <div class="kpi-value" id="mp-res-il" style="color: var(--accent-emerald);">—</div>
+        <div class="kpi-sub" id="mp-res-ilp">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">陶瓷输出纹波 ΔV<sub>OUT</sub></div>
+        <div class="kpi-value" id="mp-res-dv" style="color: var(--accent-violet);">—</div>
+        <div class="kpi-sub" id="mp-res-ic1">—</div>
+      </div>
+    </div>
+
+    <div id="mp-advice" class="callout" style="margin-top: 1rem;"></div>
+  </section>
+
+  <!-- 进阶技巧与故障排查 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">进阶设计要点、PCB 布局与故障排查</h2>
+      <span class="badge badge-rose">实战要点</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+      <div class="callout callout-amber">
+        <strong>可选外围器件（第 7、10–11 页）：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li><strong>续流肖特基 D1（B130 / SK13 / MBRS130）</strong>：并联在 SW 与 GND 间，降低死区体二极管压降，提升效率。</li>
+          <li><strong>外部自举二极管（1N4148）</strong>：当 <code>V_OUT = 3.3V / 5V</code> 且占空比 <code>D &gt; 65%</code> 时，从输出接至 BS 脚，自举电容可加大至 <code>0.1–1 µF</code>。</li>
+          <li><strong>补偿电容 C6</strong>：使用高 ESR 电解/钽电容且 ESR 零点低于 <code>f_S / 2</code> 时，并联到 COMP–GND。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-emerald">
+        <strong>PCB 布局 5 条核心原则：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>输入电容 <code>C1</code> 与芯片 IN/GND 形成的开关回路面积必须最小。</li>
+          <li>陶瓷去耦电容紧贴 Pin 2 (IN)。</li>
+          <li>反馈分压与 COMP 补偿走线尽量短直、靠近芯片引脚。</li>
+          <li><code>SW</code> 开关铜皮远离敏感的 <code>FB</code> 模拟节点。</li>
+          <li>IN、SW 尤其是 GND 散热焊盘大面积铺铜散热。</li>
+        </ul>
+      </div>
+
+      <div class="callout callout-rose">
+        <strong>常见故障与排查：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li><strong>无输出</strong>：测 Pin 7 (EN) 是否高电平（&gt;2.5 V）、Pin 2 (IN) 是否 &gt;4.4 V。</li>
+          <li><strong>带载掉压/发烫</strong>：电感饱和电流不足或焊盘未散热铺铜，核对 <code>I_LP</code> 与 <code>R_DS(on)</code> 损耗。</li>
+          <li><strong>输出异常偏高</strong>：检查 <code>R2</code> 虚焊/开路（FB 失反馈触发 OVP &gt;1.1 V 保护）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</TopicLayout>
+
+<script>
+  const base = '/circuits/mp2307/';
+  const listEl = document.getElementById('circuit-list')!;
+  const frameEl = document.getElementById('sim-frame') as HTMLIFrameElement;
+  const titleEl = document.getElementById('current-title')!;
+  const dlEl = document.getElementById('download-link') as HTMLAnchorElement;
+  const extEl = document.getElementById('external-link') as HTMLAnchorElement;
+  const cards = [...listEl.querySelectorAll<HTMLButtonElement>('.sim-card')];
+
+  function buildViewerUrl(relativeFile: string): string {
+    const absUrl = new URL(base + relativeFile, window.location.href).href;
+    return 'https://www.falstad.com/circuit/circuitjs.html?whiteBackground=false&startCircuitLink=' + encodeURIComponent(absUrl);
+  }
+
+  function selectCircuit(index: number): void {
+    const card = cards[index];
+    if (!card) return;
+    const id = card.dataset.id ?? '';
+    const file = card.dataset.file ?? '';
+    const title = card.dataset.title ?? '';
+
+    const viewerUrl = buildViewerUrl(file);
+    titleEl.textContent = title;
+    dlEl.href = base + file;
+    extEl.href = viewerUrl;
+    frameEl.src = viewerUrl;
+
+    cards.forEach((btn, i) => btn.classList.toggle('active', i === index));
+    history.replaceState(null, '', '#' + id);
+  }
+
+  cards.forEach((btn, index) => {
+    btn.addEventListener('click', () => selectCircuit(index));
+  });
+
+  const initialHash = window.location.hash.replace('#', '');
+  const initialIndex = Math.max(0, cards.findIndex((c) => c.dataset.id === initialHash));
+  selectCircuit(initialIndex);
+
+  // ---- MP2307 参数互动计算器 ----
+  const F_SW = 340e3;
+  const V_FB = 0.925;
+
+  const vinEl = document.getElementById('mp-vin') as HTMLInputElement;
+  const voutEl = document.getElementById('mp-vout') as HTMLInputElement;
+  const ioutEl = document.getElementById('mp-iout') as HTMLInputElement;
+  const lEl = document.getElementById('mp-l') as HTMLInputElement;
+  const c2El = document.getElementById('mp-c2') as HTMLInputElement;
+  const r2El = document.getElementById('mp-r2') as HTMLInputElement;
+
+  const lblVin = document.getElementById('mp-lbl-vin')!;
+  const lblVout = document.getElementById('mp-lbl-vout')!;
+  const lblIout = document.getElementById('mp-lbl-iout')!;
+  const lblL = document.getElementById('mp-lbl-l')!;
+  const lblC2 = document.getElementById('mp-lbl-c2')!;
+  const lblR2 = document.getElementById('mp-lbl-r2')!;
+
+  const resR1 = document.getElementById('mp-res-r1')!;
+  const resD = document.getElementById('mp-res-d')!;
+  const resDSub = document.getElementById('mp-res-d-sub')!;
+  const resIl = document.getElementById('mp-res-il')!;
+  const resIlp = document.getElementById('mp-res-ilp')!;
+  const resDv = document.getElementById('mp-res-dv')!;
+  const resIc1 = document.getElementById('mp-res-ic1')!;
+  const adviceEl = document.getElementById('mp-advice')!;
+
+  function formatOhms(kOhm: number): string {
+    if (kOhm >= 1000) return `${(kOhm / 1000).toFixed(2)} MΩ`;
+    if (kOhm >= 1) return `${kOhm.toFixed(kOhm >= 100 ? 1 : 2)} kΩ`;
+    return `${(kOhm * 1000).toFixed(0)} Ω`;
+  }
+
+  function updateMp(): void {
+    const vin = Number(vinEl.value) || 12;
+    let vout = Number(voutEl.value) || 3.3;
+    const iout = Number(ioutEl.value) || 3.0;
+    const lUh = Number(lEl.value) || 10;
+    const c2Uf = Number(c2El.value) || 44;
+    const r2K = Number(r2El.value) || 10;
+
+    lblVin.textContent = `${vin.toFixed(2)} V`;
+    lblVout.textContent = `${vout.toFixed(2)} V`;
+    lblIout.textContent = `${iout.toFixed(1)} A`;
+    lblL.textContent = `${lUh.toFixed(1)} µH`;
+    lblC2.textContent = `${c2Uf.toFixed(0)} µF`;
+    lblR2.textContent = `${r2K.toFixed(1)} kΩ`;
+
+    const r1K = r2K * (vout / V_FB - 1);
+    resR1.textContent = r1K <= 0 ? '0 Ω (直连)' : formatOhms(r1K);
+
+    const duty = vout / vin;
+    resD.textContent = `${(duty * 100).toFixed(1)}%`;
+
+    const tips: string[] = [];
+    if (vout >= vin) {
+      resDSub.textContent = '无效：降压拓扑要求 V_OUT < V_IN';
+      resIl.textContent = '—';
+      resIlp.textContent = '请调低 V_OUT 或提高 V_IN';
+      resDv.textContent = '—';
+      resIc1.textContent = '—';
+      adviceEl.className = 'callout callout-rose';
+      adviceEl.innerHTML = '<strong>输入输出关系错误：</strong>MP2307 是降压（Buck）转换器，必须满足 <code>V_OUT &lt; V_IN</code>（建议留足压差，最大占空比 90%）。';
+      return;
+    }
+
+    const lH = lUh * 1e-6;
+    const c2F = c2Uf * 1e-6;
+    const dIL = (vout / (F_SW * lH)) * (1 - duty);
+    const iLP = iout + dIL / 2;
+    const dVoutMv = (vout / (8 * F_SW * F_SW * lH * c2F)) * (1 - duty) * 1000;
+    const iC1Rms = iout * Math.sqrt(duty * (1 - duty));
+
+    resDSub.textContent = duty > 0.9 ? '超过最大占空比 90%！' : duty > 0.65 ? '偏高（>65%），建议加外部自举二极管' : '正常范围（上限 90%）';
+    resIl.textContent = `${dIL.toFixed(2)} A pp`;
+    resIlp.textContent = `峰值 I_LP ≈ ${iLP.toFixed(2)} A（电感饱和电流须大于此值）`;
+    resDv.textContent = `${dVoutMv.toFixed(1)} mV pp`;
+    resIc1.textContent = `输入电容 C1 RMS ≈ ${iC1Rms.toFixed(2)} A`;
+
+    if (duty > 0.9) {
+      tips.push('<strong>占空比超限：</strong>D &gt; 90%，MP2307 无法稳定维持目标输出电压，请提高 V<sub>IN</sub> 或降低 V<sub>OUT</sub>。');
+    } else if (duty > 0.65 && (Math.abs(vout - 3.3) < 0.25 || Math.abs(vout - 5.0) < 0.25)) {
+      tips.push('<strong>高占空比提示：</strong>手册第 10 页建议在 3.3 V / 5 V 输出且 D &gt; 65% 时，在输出与 BS 脚间增加 <code>1N4148</code> 外部自举二极管以提升效率。');
+    }
+    if (iLP > 4.0) {
+      tips.push(`<strong>限流风险：</strong>电感峰值电流 I<sub>LP</sub> ≈ ${iLP.toFixed(2)} A 超过最小上管限流阈值（4.0 A），建议增大电感或降低负载电流。`);
+    }
+    if (dIL > iout * 0.6) {
+      tips.push(`<strong>纹波偏大：</strong>ΔI<sub>L</sub> 占负载电流比例较高，适当增大 L（如 15–22 µH）可减小电流纹波与磁芯损耗。`);
+    }
+    if (vout > 6.3 && c2Uf === 44) {
+      tips.push('<strong>耐压提醒：</strong>PDF 第 1 页 C2 为 22 µF / 6.3 V（针对 3.3 V 输出）；当前输出高于 5 V 时务必提高 C2 耐压等级！');
+    }
+
+    if (tips.length) {
+      adviceEl.className = 'callout callout-amber';
+      adviceEl.innerHTML = tips.join('<br/>');
+    } else {
+      adviceEl.className = 'callout callout-emerald';
+      adviceEl.innerHTML = `<strong>参数合理：</strong>按 <code>R2=${r2K.toFixed(1)} kΩ</code> 选用 <code>R1=${formatOhms(r1K)}</code>（1% 精度），理论纹波约 <code>${dVoutMv.toFixed(1)} mV pp</code>，电感峰值 <code>${iLP.toFixed(2)} A</code>。`;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vout]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      vinEl.value = btn.dataset.vin || '12';
+      voutEl.value = btn.dataset.vout || '3.3';
+      ioutEl.value = btn.dataset.iout || '3';
+      r2El.value = '10';
+      lEl.value = '10';
+      c2El.value = '44';
+      updateMp();
+    });
+  });
+
+  [vinEl, voutEl, ioutEl, lEl, c2El, r2El].forEach((el) => el.addEventListener('input', updateMp));
+  updateMp();
+</script>
+
+<style>
+  .btn-preset {
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .btn-preset:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.2);
+  }
+
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sim-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .sim-card {
+    text-align: left;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+
+  .sim-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  .sim-card.active {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .sim-card-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-card-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .sim-viewer {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #ffffff;
+    min-height: 620px;
+    color: #1a2333;
+  }
+
+  .sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 0.65rem 0.9rem;
+    background: #f1f5f9;
+    border-bottom: 1px solid #d3dae6;
+    font-size: 0.84rem;
+  }
+
+  .sim-current {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sim-actions .btn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .sim-actions .btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .sim-actions .btn-primary {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #0369a1;
+  }
+
+  .sim-viewer iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    min-height: 560px;
+    background: #ffffff;
+  }
+</style>

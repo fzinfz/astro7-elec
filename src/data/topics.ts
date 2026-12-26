@@ -229,6 +229,17 @@ export const TOPICS: Topic[] = [
     order: 36,
   },
   {
+    slug: 'mp2307',
+    title: 'MP2307 3A 同步整流降压芯片详解与仿真',
+    shortTitle: 'MP2307 降压仿真',
+    categoryId: 'magnetics',
+    summary: '基于 MP2307 Rev.1.9 数据手册，详解 4.75–23V 输入、3A/340kHz 同步整流 Buck 架构、8 脚定义与选型公式，附 PDF 第 1 页典型应用电路（3.3V/3A）CircuitJS1 交互仿真与反馈/电感计算器。',
+    tags: ['同步降压', 'Buck', '340kHz', '0.925V基准', 'CircuitJS1'],
+    interactiveType: 'CircuitJS1 仿真 + 计算器',
+    difficulty: '实战',
+    order: 37,
+  },
+  {
     slug: 'esp8266-vs-esp32',
     title: 'ESP8266 vs ESP32 选型对比',
     shortTitle: 'ESP8266 vs ESP32',
