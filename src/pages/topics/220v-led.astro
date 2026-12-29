@@ -4,7 +4,7 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
 const circuits = [
   {
     id: '01',
-    file: '01_resistor_antiparallel_diode.circuitjs.txt',
+    file: '01_resistor_antiparallel_diode.circuitjs.xml',
     title: '01. 电阻限流 + 反向并联二极管',
     meta: 'R1 = 22 kΩ (≥2W) · D1 = 1N4007 · 半波平均 ~4.5 mA',
     topology: '电阻限流 + 反向并联二极管',
@@ -14,7 +14,7 @@ const circuits = [
   },
   {
     id: '02',
-    file: '02_resistor_halfwave_rectifier.circuitjs.txt',
+    file: '02_resistor_halfwave_rectifier.circuitjs.xml',
     title: '02. 串联二极管半波整流 + 电阻',
     meta: 'D1 = 1N4007 · R1 = 22 kΩ (≥2W) · 半波平均 ~4.5 mA',
     topology: '串联二极管半波整流 + 电阻限流',
@@ -24,7 +24,7 @@ const circuits = [
   },
   {
     id: '03',
-    file: '03_capacitive_dropper_antiparallel.circuitjs.txt',
+    file: '03_capacitive_dropper_antiparallel.circuitjs.xml',
     title: '03. 阻容降压 + 反向并联二极管',
     meta: 'C1 = 0.22 µF (X2) // 1 MΩ · Rs = 470 Ω · 半波平均 ~6.8 mA',
     topology: '阻容降压 + 反向并联二极管',
@@ -34,7 +34,7 @@ const circuits = [
   },
   {
     id: '04',
-    file: '04_capacitive_dropper_bridge_filter.circuitjs.txt',
+    file: '04_capacitive_dropper_bridge_filter.circuitjs.xml',
     title: '04. 阻容降压 + 桥式整流 + 滤波稳压',
     meta: 'C1 = 0.22 µF · C2 = 47 µF · Z1 = 5.1V · 直流 ~9.7 mA',
     topology: '阻容降压 + 桥式整流 + 滤波稳压',
@@ -44,7 +44,7 @@ const circuits = [
   },
   {
     id: '05',
-    file: '05_transformer_isolated_bridge.circuitjs.txt',
+    file: '05_transformer_isolated_bridge.circuitjs.xml',
     title: '05. 工频变压器隔离 + 桥式整流',
     meta: 'T1 = 220V:9V · C1 = 100 µF · R1 = 1 kΩ · 隔离直流 ~9.4 mA',
     topology: '工频变压器隔离 + 桥式整流',
@@ -93,7 +93,7 @@ const base = '/circuits/220v-led/';
         <div class="sim-toolbar">
           <span id="current-title" class="sim-current">{circuits[0].title}</span>
           <div class="sim-actions">
-            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .txt</a>
+            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .xml</a>
             <a id="external-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">在 Falstad 中打开 ↗</a>
           </div>
         </div>
@@ -104,7 +104,7 @@ const base = '/circuits/220v-led/';
     <div class="callout" style="margin-top: 1rem;">
       <strong>使用说明：</strong>如手动调整页面有效宽度后，电路图不居中，重新点击左侧切换拓扑方案；仿真器由
       <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener" style="color: var(--accent-cyan); text-decoration: underline;">Falstad CircuitJS1</a>
-      在线加载；也可下载 <code>.circuitjs.txt</code> 后用离线版 CircuitJS1 打开（菜单 <code>File → Open File</code>）。仿真参数统一设定：市电
+      在线加载；也可下载 <code>.circuitjs.xml</code> 后用离线版 CircuitJS1 打开（菜单 <code>File → Open File</code>）。仿真参数统一设定：市电
       <strong>220V RMS / 50Hz</strong>，交流源峰值 <span class="mono">Vpk = 220×√2 ≈ 311.13 V</span>。
     </div>
   </section>

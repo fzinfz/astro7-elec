@@ -4,7 +4,7 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
 const circuits = [
   {
     id: '01',
-    file: '01_mp2307_3v3_3a_typical.circuitjs.txt',
+    file: '01_mp2307_3v3_3a_typical.circuitjs.xml',
     title: '01. 典型应用：12V → 3.3V / 3A（PDF 第 1 页）',
     meta: 'L1 = 10 µH · C2 = 44 µF (2×22 µF) · R1 = 26.1 kΩ · R2 = 10 kΩ · f = 340 kHz',
     vin: '12 V',
@@ -16,7 +16,7 @@ const circuits = [
   },
   {
     id: '02',
-    file: '02_mp2307_5v_2a.circuitjs.txt',
+    file: '02_mp2307_5v_2a.circuitjs.xml',
     title: '02. 常用 5V 配置：12V → 5.0V / 2A（表 1）',
     meta: 'L1 = 10 µH · C2 = 44 µF · R1 = 44.2 kΩ · R2 = 10 kΩ · RL = 2.5 Ω',
     vin: '12 V',
@@ -28,7 +28,7 @@ const circuits = [
   },
   {
     id: '03',
-    file: '03_mp2307_12v_vin23v.circuitjs.txt',
+    file: '03_mp2307_12v_vin23v.circuitjs.xml',
     title: '03. 满压输入：23V → 12V / 1.5A（表 1）',
     meta: 'L1 = 10 µH · C2 = 44 µF · R1 = 121 kΩ · R2 = 10 kΩ · RL = 8.0 Ω',
     vin: '23 V',
@@ -126,7 +126,7 @@ const base = '/circuits/mp2307/';
         <div class="sim-toolbar">
           <span id="current-title" class="sim-current">{circuits[0].title}</span>
           <div class="sim-actions">
-            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .txt</a>
+            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .xml</a>
             <a id="external-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">在 Falstad 中打开 ↗</a>
           </div>
         </div>

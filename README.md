@@ -15,3 +15,7 @@ npm run dev
 - **头部工具栏**（右上角）：主页图标导航、全站搜索（Ctrl+K）与 GitHub 仓库图标
 - **浮动宽度控件**（右下角悬浮，视口固定定位）：提供「流式 / 手动」双模式——页面载入默认**流式**（`max-width: 1320px` 流式布局）；手动模式按屏幕宽度百分比调整正文与页头宽度（50%–100%、步进 5%、默认 80%，手动值 localStorage 记忆）。拖动时控件自身不会随布局缩放移动。
 - **可扩展主页**：[index.astro](src/pages/index.astro) 支持关键词即时检索与分类筛选，外部专题卡片自动以新标签页打开。
+
+## 电路仿真文件
+
+CircuitJS1 电路以 XML（`<cir>` 格式）存放于 [public/circuits/](public/circuits/)，按专题分子目录；标签与属性说明见 [public/circuits/README.md](public/circuits/README.md)。页面通过 `startCircuitLink` 加载，并可下载供离线版 CircuitJS1 打开。
