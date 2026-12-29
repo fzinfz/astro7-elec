@@ -13,6 +13,7 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
     <div class="seg-group" id="bat-chem" role="tablist" aria-label="电池体系选择" style="margin-bottom: 1rem;">
       <button class="seg-btn active" data-chem="liion" type="button">锂离子 3.7V</button>
       <button class="seg-btn" data-chem="lfp" type="button">磷酸铁锂 3.2V</button>
+      <button class="seg-btn" data-chem="lto" type="button">钛酸锂 2.4V</button>
       <button class="seg-btn" data-chem="pb" type="button">铅酸 12V</button>
       <button class="seg-btn" data-chem="nimh" type="button">镍氢 1.2V</button>
       <button class="seg-btn" data-chem="alkaline" type="button">碱性 1.5V</button>
@@ -115,6 +116,14 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
             <td>储能、电动车、户外电源</td>
           </tr>
           <tr>
+            <td><strong>钛酸锂 LTO</strong></td>
+            <td class="mono">2.4 V</td>
+            <td class="mono">2.80 V</td>
+            <td class="mono">1.60 V</td>
+            <td>中段平台平缓，可粗估</td>
+            <td>低温特种、快充公交、调频储能</td>
+          </tr>
+          <tr>
             <td><strong>铅酸（12V 组）</strong></td>
             <td class="mono">12 V（2V/格）</td>
             <td class="mono">12.9 V</td>
@@ -140,6 +149,423 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- 过充过放影响 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">过充 / 过放对各种电池的影响</h2>
+      <span class="badge badge-rose">滥用工况 → 不可逆损伤与安全风险</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>体系</th>
+            <th>过充表现与危害</th>
+            <th>过放表现与危害</th>
+            <th>阈值与防护要点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>锂离子 Li-ion</strong></td>
+            <td>析锂、锂枝晶刺穿隔膜、产气鼓包，严重时热失控起火</td>
+            <td>铜箔集流体溶解、SEI 破坏，内阻升高、容量不可逆衰减；再充电易析锂</td>
+            <td>≤ 4.20 V/节；必须 BMS 过充/过放/过流保护，禁止无保护板使用</td>
+          </tr>
+          <tr>
+            <td><strong>磷酸铁锂 LiFePO4</strong></td>
+            <td>电解液氧化分解、产气胀壳、铁离子溶出；过充同样危险</td>
+            <td>负极集流体溶解、容量永久衰减；过放后长期搁置损伤更大</td>
+            <td>≤ 3.65 V/节；长期存放保持 30%~50% SOC；均衡策略要保守</td>
+          </tr>
+          <tr>
+            <td><strong>钛酸锂 LTO</strong></td>
+            <td>几乎不析锂，耐过充能力最强，热失控风险极低</td>
+            <td>可放至 0V 不立即损坏，但长期深放/搁置仍会加速衰减</td>
+            <td>≤ 2.80 V/节、≥ 1.60 V/节；宽安全窗口，仍建议基本保护</td>
+          </tr>
+          <tr>
+            <td><strong>铅酸（富液/AGM/GEL）</strong></td>
+            <td>失水、热失控、正极板栅腐蚀、VRLA 鼓包排气阀开启</td>
+            <td>负极硫酸铅结晶（硫化）、内阻大增、充不进电，容量永久下降</td>
+            <td>浮充 2.25 V/格、均充 2.40 V/格、放完立即补电，勿低于 1.75 V/格</td>
+          </tr>
+          <tr>
+            <td><strong>镍氢 NiMH</strong></td>
+            <td>发热产气、内压升高、泄压阀动作后失水干涸</td>
+            <td>串联组中落后单节反极（反充）、极性反转、电解液变质</td>
+            <td>用 -ΔV / 温度拐点判满；避免新旧混用与并联不一致</td>
+          </tr>
+          <tr>
+            <td><strong>碱性（一次性）</strong></td>
+            <td><strong>禁止充电！</strong>鼓包、漏碱、漏液，腐蚀设备</td>
+            <td>漏液爬碱、腐蚀电池仓触点与电路板</td>
+            <td>不可充电；长期不用取出电池；漏液立即用弱酸（白醋）中和擦拭</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-rose" style="margin-top: 1rem;">
+      <strong>通用原则：</strong>
+      过充比过放更危险（热失控/漏液/爆炸）；过放主要造成“充不进、容量掉、寿命短”。多串电池组内单节不一致时，整组电压正常也掩盖落后节——维修时逐节测单体电压。
+    </div>
+  </section>
+
+  <!-- 铅酸 2V 串数互动计算 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">铅酸 2V 单体 × 串数 电压互动计算（含浮充）</h2>
+      <span class="badge badge-amber">1 / 2 / 3 / 6 / 12 串 → 2V / 4V / 6V / 12V / 24V</span>
+    </div>
+
+    <div class="seg-group" id="pb-series" role="tablist" aria-label="铅酸串数选择" style="margin-bottom: 1rem;">
+      <button class="seg-btn" data-s="1" type="button">1 串 2V</button>
+      <button class="seg-btn" data-s="2" type="button">2 串 4V</button>
+      <button class="seg-btn" data-s="3" type="button">3 串 6V</button>
+      <button class="seg-btn active" data-s="6" type="button">6 串 12V</button>
+      <button class="seg-btn" data-s="12" type="button">12 串 24V</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; align-items: start;">
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        <div class="field-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="field">
+            <label for="pb-pack-v">实测整组电压（V）</label>
+            <input id="pb-pack-v" class="input" type="number" step="0.01" value="12.72" />
+          </div>
+          <div class="field">
+            <label>对应单体电压</label>
+            <div class="kpi-value" id="pb-res-cell" style="color: var(--accent-cyan); padding-top: 0.35rem;">—</div>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">估算剩余电量（静置 OCV）</div>
+            <div class="kpi-value" id="pb-res-soc" style="color: var(--accent-cyan);">—</div>
+            <div class="kpi-sub">每格 2.12V ≈ 100%，1.75V = 截止</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">状态判断</div>
+            <div class="kpi-value" id="pb-res-state" style="color: var(--accent-emerald); font-size: 1.15rem;">—</div>
+            <div class="kpi-sub" id="pb-res-state-sub">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">当前串数关键电压</div>
+            <div class="kpi-value" id="pb-quick" style="font-size: 0.82rem; line-height: 1.75; font-weight: 500;">—</div>
+            <div class="kpi-sub">均充 / 浮充 / 满电 / 截止</div>
+          </div>
+        </div>
+
+        <div id="pb-warn" class="callout callout-amber" style="display: none;"></div>
+      </div>
+
+      <div class="callout">
+        <strong>怎么用：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>选串数（2V 单体个数）→ 输入万用表实测的整组电压 → 得到单体电压、估算电量与状态。</li>
+          <li>表中列出 1/2/3/6/12 串在各工况下的整组电压，点选串数后对应列会高亮。</li>
+          <li><strong>浮充 2.25V/格</strong> 是 UPS/通信/储能在线补偿自放电的电压；车载行驶中约 13.8~14.4V（2.30~2.40V/格）属充电维持态，此时读数不代表静置 SOC。</li>
+          <li>均充/均衡 2.40V/格 仅短时使用（2~12h），长期挂此电压会失水鼓包。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 1.15rem;">
+      <table class="data-table" id="pb-vtable">
+        <thead>
+          <tr>
+            <th>工况（每格 2V 单体）</th>
+            <th data-s="1">1 串 2V</th>
+            <th data-s="2">2 串 4V</th>
+            <th data-s="3">3 串 6V</th>
+            <th data-s="6">6 串 12V</th>
+            <th data-s="12">12 串 24V</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>均充 / 均衡充电 <span class="badge badge-amber">短时</span></td>
+            <td class="mono" data-s="1">2.40</td>
+            <td class="mono" data-s="2">4.80</td>
+            <td class="mono" data-s="3">7.20</td>
+            <td class="mono" data-s="6">14.40</td>
+            <td class="mono" data-s="12">28.80</td>
+          </tr>
+          <tr>
+            <td>浮充电压 <span class="badge badge-cyan">在线</span></td>
+            <td class="mono" data-s="1">2.25</td>
+            <td class="mono" data-s="2">4.50</td>
+            <td class="mono" data-s="3">6.75</td>
+            <td class="mono" data-s="6">13.50</td>
+            <td class="mono" data-s="12">27.00</td>
+          </tr>
+          <tr>
+            <td>静置满电（100%）</td>
+            <td class="mono" data-s="1">2.12</td>
+            <td class="mono" data-s="2">4.24</td>
+            <td class="mono" data-s="3">6.36</td>
+            <td class="mono" data-s="6">12.72</td>
+            <td class="mono" data-s="12">25.44</td>
+          </tr>
+          <tr>
+            <td>约 80% 电量</td>
+            <td class="mono" data-s="1">2.08</td>
+            <td class="mono" data-s="2">4.16</td>
+            <td class="mono" data-s="3">6.24</td>
+            <td class="mono" data-s="6">12.48</td>
+            <td class="mono" data-s="12">24.96</td>
+          </tr>
+          <tr>
+            <td>约 60% 电量</td>
+            <td class="mono" data-s="1">2.02</td>
+            <td class="mono" data-s="2">4.04</td>
+            <td class="mono" data-s="3">6.06</td>
+            <td class="mono" data-s="6">12.12</td>
+            <td class="mono" data-s="12">24.24</td>
+          </tr>
+          <tr>
+            <td>标称电压（放电中段名义值）</td>
+            <td class="mono" data-s="1">2.00</td>
+            <td class="mono" data-s="2">4.00</td>
+            <td class="mono" data-s="3">6.00</td>
+            <td class="mono" data-s="6">12.00</td>
+            <td class="mono" data-s="12">24.00</td>
+          </tr>
+          <tr>
+            <td>约 40% 电量</td>
+            <td class="mono" data-s="1">1.95</td>
+            <td class="mono" data-s="2">3.90</td>
+            <td class="mono" data-s="3">5.85</td>
+            <td class="mono" data-s="6">11.70</td>
+            <td class="mono" data-s="12">23.40</td>
+          </tr>
+          <tr>
+            <td>约 20% 电量</td>
+            <td class="mono" data-s="1">1.87</td>
+            <td class="mono" data-s="2">3.74</td>
+            <td class="mono" data-s="3">5.61</td>
+            <td class="mono" data-s="6">11.22</td>
+            <td class="mono" data-s="12">22.44</td>
+          </tr>
+          <tr>
+            <td>放电截止</td>
+            <td class="mono" data-s="1">1.75</td>
+            <td class="mono" data-s="2">3.50</td>
+            <td class="mono" data-s="3">5.25</td>
+            <td class="mono" data-s="6">10.50</td>
+            <td class="mono" data-s="12">21.00</td>
+          </tr>
+          <tr>
+            <td>过放警戒（硫化风险） <span class="badge badge-rose">危险</span></td>
+            <td class="mono" data-s="1">1.70</td>
+            <td class="mono" data-s="2">3.40</td>
+            <td class="mono" data-s="3">5.10</td>
+            <td class="mono" data-s="6">10.20</td>
+            <td class="mono" data-s="12">20.40</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-amber" style="margin-top: 1rem;">
+      <strong>温度修正：</strong> 上述电压均以 25℃ 为基准。环境温度升高时充电电压应下调，降低时上调，幅度约 <span class="mono">-3mV/℃·格</span>（2V 单体）或 <span class="mono">-4mV/℃·格</span>（6V/12V 组）。AGM/GEL 比富液更怕过充，均充电压上限要更保守。
+    </div>
+  </section>
+
+  <!-- 铅酸类型对比 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">不同铅酸类型对比</h2>
+      <span class="badge badge-emerald">富液 / EFB / AGM / 胶体 / 管式</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th>结构 / 电解液</th>
+            <th>浮充（每格）</th>
+            <th>均充（每格）</th>
+            <th>循环寿命（约 50% DoD）</th>
+            <th>深放恢复</th>
+            <th>维护</th>
+            <th>价格</th>
+            <th>典型应用</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>富液开口式</strong><br /><span class="kpi-sub">Flooded</span></td>
+            <td>游离稀硫酸，可加水、可测比重</td>
+            <td class="mono">2.25~2.30</td>
+            <td class="mono">2.40~2.45</td>
+            <td class="mono">200~400 次</td>
+            <td>一般，需及时补电</td>
+            <td>要补液、查比重</td>
+            <td>低</td>
+            <td>电动三轮/叉车、光伏入门、老旧 UPS</td>
+          </tr>
+          <tr>
+            <td><strong>免维护富液 SLI</strong><br /><span class="kpi-sub">SMF / 干荷</span></td>
+            <td>富液少维护，一次性加酸封死</td>
+            <td class="mono">≈2.25~2.30</td>
+            <td class="mono">≈2.40</td>
+            <td class="mono">启动型 12~15 次深放</td>
+            <td>差</td>
+            <td>免补液</td>
+            <td>低~中</td>
+            <td>普通乘用车启动（非启停）</td>
+          </tr>
+          <tr>
+            <td><strong>EFB 增强富液</strong><br /><span class="kpi-sub">Enhanced Flooded</span></td>
+            <td>富液 + 碳添加剂/加强隔板</td>
+            <td class="mono">2.25~2.27</td>
+            <td class="mono">≈2.40</td>
+            <td class="mono">200~400 次</td>
+            <td>较好</td>
+            <td>免维护</td>
+            <td>中</td>
+            <td>入门启停车、日系/大众入门配置</td>
+          </tr>
+          <tr>
+            <td><strong>AGM 吸附式</strong><br /><span class="kpi-sub">贫液玻纤棉</span></td>
+            <td>电解液吸附在超细玻璃纤维隔板中</td>
+            <td class="mono">2.25~2.27</td>
+            <td class="mono">2.35~2.40</td>
+            <td class="mono">400~800 次</td>
+            <td>好</td>
+            <td>免维护</td>
+            <td>中高</td>
+            <td>启停车、UPS、房车、12V 辅助电池</td>
+          </tr>
+          <tr>
+            <td><strong>胶体 GEL</strong><br /><span class="kpi-sub">硅凝胶</span></td>
+            <td>硫酸混入气相二氧化硅成胶</td>
+            <td class="mono">2.23~2.25</td>
+            <td class="mono">2.35~2.40</td>
+            <td class="mono">500~1200 次</td>
+            <td>优秀</td>
+            <td>免维护</td>
+            <td>高</td>
+            <td>太阳能储能、深循环、船用/房车</td>
+          </tr>
+          <tr>
+            <td><strong>管式 OPzV/OPzS</strong><br /><span class="kpi-sub">管式正极</span></td>
+            <td>管式极板 + 凝胶（V）或富液（S）</td>
+            <td class="mono">2.23~2.25</td>
+            <td class="mono">≈2.40</td>
+            <td class="mono">1500~2000 次</td>
+            <td>优秀</td>
+            <td>免维护（S 型需补水）</td>
+            <td>很高</td>
+            <td>通信基站、电站直流、长寿命储能</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>选型与充电器注意：</strong>
+      AGM / GEL 必须用对应曲线的充电器（恒压更低）；拿富液充电器（14.8V+）给 AGM/GEL 充电会过充失水鼓包。EFB 可兼容普通充电器但建议专用。深循环场景（储能/房车）优先 GEL/管式；纯启动场景选 SLI/EFB/AGM，看是否启停。
+    </div>
+  </section>
+
+  <!-- 车用铅酸尺寸 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">常用车用铅酸尺寸（欧标 H 系 / DIN）</h2>
+      <span class="badge badge-violet">H4 / H5 / H6 / H7 / H8</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>型号</th>
+            <th>长 × 宽 × 高 (mm)</th>
+            <th>常见容量</th>
+            <th>典型 CCA (EN)</th>
+            <th>常见别称 / 对应</th>
+            <th>典型场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H4</strong></td>
+            <td class="mono">207 × 175 × 190</td>
+            <td class="mono">45~50 Ah</td>
+            <td class="mono">450~520 A</td>
+            <td>欧标小型 / 小型仓</td>
+            <td>小型车、电池仓较短的车型</td>
+          </tr>
+          <tr>
+            <td><strong>H5</strong></td>
+            <td class="mono">242 × 175 × 190</td>
+            <td class="mono">60 Ah</td>
+            <td class="mono">600~640 A</td>
+            <td>LN2 / DIN55 / BCI 47 / L2</td>
+            <td>紧凑型车、入门启停</td>
+          </tr>
+          <tr>
+            <td><strong>H6</strong></td>
+            <td class="mono">278 × 175 × 190</td>
+            <td class="mono">70~72 Ah</td>
+            <td class="mono">640~720 A</td>
+            <td>LN3 / DIN66 / BCI 48 / L3</td>
+            <td>中型车/SUV、启停、常见升级位</td>
+          </tr>
+          <tr>
+            <td><strong>H7</strong></td>
+            <td class="mono">315 × 175 × 190</td>
+            <td class="mono">75~80 Ah</td>
+            <td class="mono">720~800 A</td>
+            <td>LN4 / BCI 94R（部分品牌反极柱 278mm）</td>
+            <td>中大型车、高用电配置</td>
+          </tr>
+          <tr>
+            <td><strong>H8</strong></td>
+            <td class="mono">353 × 175 × 190</td>
+            <td class="mono">90~95 Ah</td>
+            <td class="mono">800~850 A</td>
+            <td>LN5 / BCI 49 / L5</td>
+            <td>大型 SUV、豪华车、重载用电</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem;">
+      <div class="callout">
+        <strong>尺寸规律：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>H 系<strong>宽 175mm、高 190mm 固定</strong>，只加长：H5 242 → H6 278 → H7 315 → H8 353mm。</li>
+          <li>换装先量电池仓<strong>最大长度与压条孔距</strong>，长度不够装不进、太长顶支架。</li>
+          <li>“DIN55 / DIN66”是名义标号，<strong>不是</strong>实际容量（H5 实为 60Ah，H6 实为 70~72Ah）。</li>
+        </ul>
+      </div>
+      <div class="callout callout-amber">
+        <strong>端子与极性：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>正极有<strong>左（L）/ 右（R）</strong>之分，换错方向线束不够长或接反。</li>
+          <li>端子有欧标（细）/ 亚标（粗）等规格，对照原车端子形状购买。</li>
+          <li>国标型号如 <span class="mono">6-QW-70</span>：6 格（12V）起动型免维护，70 为 Ah；括号内数字常为 CCA。</li>
+        </ul>
+      </div>
+      <div class="callout callout-emerald">
+        <strong>选购建议：</strong>
+        <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+          <li>启停车优先 AGM/EFB，非启停普通 SLI 即可；仓内可加长时优先升 H6 换储备容量。</li>
+          <li>CCA 看 EN（-18℃）标准值，别拿 BCA/SAE 值直接比大小。</li>
+          <li>生产日期越新越好（一般 < 6 个月），长期库存电池需补充电。</li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -171,8 +597,8 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
       <div class="callout callout-rose">
         <strong>安全红线：</strong>
         <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
-          <li>锂离子 <strong>&lt; 2.5V</strong> 视为过放，可能永久损伤、鼓包，再充电有风险。</li>
-          <li>铅酸 <strong>&lt; 10.5V（12V 组）</strong> 放置会硫化，尽快补电。</li>
+          <li>锂离子 <strong>< 2.5V</strong> 视为过放，可能永久损伤、鼓包，再充电有风险。</li>
+          <li>铅酸 <strong>< 10.5V（12V 组）</strong> 放置会硫化，尽快补电。</li>
           <li>维修测量整组电池时注意高压串联组（如 48V/60V 电池包），表笔量程先确认。</li>
         </ul>
       </div>
@@ -215,6 +641,18 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
         [3.29, 50], [3.3, 60], [3.32, 70], [3.35, 80], [3.4, 90], [3.65, 100],
       ],
       advice: '磷酸铁锂 20%~90% 为平坦平台（≈3.2~3.35V），电压法误差大。',
+    },
+    {
+      id: 'lto',
+      name: '钛酸锂',
+      nominal: '标称 2.4V',
+      full: 2.8,
+      cutoff: 1.6,
+      points: [
+        [1.6, 0], [1.9, 5], [2.05, 15], [2.15, 25], [2.22, 35], [2.27, 45],
+        [2.3, 55], [2.33, 65], [2.38, 75], [2.45, 85], [2.55, 93], [2.8, 100],
+      ],
+      advice: '钛酸锂平台约 2.3~2.4V、两端陡峭；宽温、可 5~10C 快充、循环 2 万次以上。',
     },
     {
       id: 'pb',
@@ -361,6 +799,9 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
     } else if (chem.id === 'lfp' && soc > 15 && soc < 85) {
       warnEl.style.display = 'block';
       warnEl.innerHTML = '<strong>平台区提示：</strong> 磷酸铁锂在 20%~90% 之间电压几乎不变，此时电压法估算误差很大，精确电量请用库仑计或带 SOC 芯片。';
+    } else if (chem.id === 'lto' && soc > 15 && soc < 85) {
+      warnEl.style.display = 'block';
+      warnEl.innerHTML = '<strong>平台区提示：</strong> 钛酸锂中段（约 2.2~2.4V）平台较平，电压法只能粗估；它的真正优势在 -40℃ 低温、5~10C 快充与超长循环寿命。';
     } else {
       warnEl.style.display = 'none';
     }
@@ -393,4 +834,115 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
   });
 
   updateBat();
+
+  // —— 铅酸 2V × 串数 互动计算 ——
+  const PB_CELL_PTS: [number, number][] = [
+    [1.75, 0], [1.83, 10], [1.87, 20], [1.91, 30], [1.95, 40], [1.98, 50],
+    [2.02, 60], [2.05, 70], [2.08, 80], [2.1, 90], [2.12, 100],
+  ];
+
+  const pbSeriesGroup = document.getElementById('pb-series')!;
+  const pbPackEl = document.getElementById('pb-pack-v') as HTMLInputElement;
+  const pbCellEl = document.getElementById('pb-res-cell')!;
+  const pbSocEl = document.getElementById('pb-res-soc')!;
+  const pbStateEl = document.getElementById('pb-res-state')!;
+  const pbStateSubEl = document.getElementById('pb-res-state-sub')!;
+  const pbQuickEl = document.getElementById('pb-quick')!;
+  const pbWarnEl = document.getElementById('pb-warn')!;
+  const pbTable = document.getElementById('pb-vtable')!;
+  let pbSeries = 6;
+
+  function pbSocFromCell(v: number): number {
+    const pts = PB_CELL_PTS;
+    if (v <= pts[0][0]) return 0;
+    if (v >= pts[pts.length - 1][0]) return 100;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [v0, s0] = pts[i];
+      const [v1, s1] = pts[i + 1];
+      if (v >= v0 && v <= v1) return s0 + ((v - v0) / (v1 - v0)) * (s1 - s0);
+    }
+    return 0;
+  }
+
+  function updatePb() {
+    const pack = Number(pbPackEl.value);
+    if (!Number.isFinite(pack)) return;
+    const cell = pack / pbSeries;
+    const soc = pbSocFromCell(cell);
+
+    pbCellEl.textContent = `${cell.toFixed(3)} V`;
+    pbSocEl.textContent = `${soc.toFixed(0)} %`;
+
+    let state = '正常放电区';
+    let color = 'var(--accent-emerald)';
+    let sub = '可继续使用，放完及时补电';
+    if (cell > 2.5) {
+      state = '过充危险';
+      color = 'var(--accent-rose)';
+      sub = '已超均充上限，会失水/热失控，请立即停止充电';
+    } else if (cell >= 2.35) {
+      state = '均充 / 充电中';
+      color = 'var(--accent-amber)';
+      sub = '2.35~2.45V/格为均衡充电区间，不应长期挂此电压';
+    } else if (cell >= 2.2) {
+      state = '浮充区间';
+      color = 'var(--accent-cyan)';
+      sub = '2.23~2.27V/格在线浮充，此读数不代表静置 SOC';
+    } else if (cell >= 2.1) {
+      state = '接近满电';
+      sub = '静置后约 80%~100% 电量';
+    } else if (cell >= 1.98) {
+      state = '电量正常';
+    } else if (cell >= 1.87) {
+      state = '电量偏低';
+      color = 'var(--accent-amber)';
+      sub = '约剩 20%~50%，建议尽快补电';
+    } else if (cell >= 1.75) {
+      state = '亏电区';
+      color = 'var(--accent-amber)';
+      sub = '已接近放电截止，尽快充电';
+    } else {
+      state = '过放硫化';
+      color = 'var(--accent-rose)';
+      sub = '低于 1.75V/格，硫酸铅结晶硫化，立即充电并评估容量';
+    }
+    pbStateEl.textContent = state;
+    pbStateEl.style.color = color;
+    pbStateSubEl.textContent = sub;
+
+    pbQuickEl.innerHTML =
+      `均充 <span class="mono">${(2.4 * pbSeries).toFixed(2)}V</span> · 浮充 <span class="mono">${(2.25 * pbSeries).toFixed(2)}V</span><br>` +
+      `满电 <span class="mono">${(2.12 * pbSeries).toFixed(2)}V</span> · 截止 <span class="mono">${(1.75 * pbSeries).toFixed(2)}V</span>`;
+
+    if (cell > 2.5) {
+      pbWarnEl.style.display = 'block';
+      pbWarnEl.innerHTML = `<strong>过充警告：</strong> 整组 ${pack.toFixed(2)}V ≈ ${cell.toFixed(3)}V/格，远超均充 2.40V/格，VRLA 会失水鼓包、富液会析气，请检查充电器电压设置。`;
+    } else if (cell >= 2.2 && cell < 2.35) {
+      pbWarnEl.style.display = 'block';
+      pbWarnEl.innerHTML = '<strong>浮充态提醒：</strong> 当前像浮充/充电维持电压，电池并未静置，按 OCV 估 SOC 会偏高。断开充电器静置 30 分钟以上再测。';
+    } else if (cell < 1.75) {
+      pbWarnEl.style.display = 'block';
+      pbWarnEl.innerHTML = `<strong>过放警告：</strong> ${cell.toFixed(3)}V/格已低于放电截止，搁置越久硫化越严重，请在 24 小时内补电。`;
+    } else {
+      pbWarnEl.style.display = 'none';
+    }
+
+    pbTable.querySelectorAll<HTMLElement>('[data-s]').forEach((el) => {
+      el.style.background = el.dataset.s === String(pbSeries) ? 'rgba(56, 189, 248, 0.10)' : '';
+    });
+  }
+
+  pbSeriesGroup.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.seg-btn');
+    if (!btn) return;
+    pbSeries = Number(btn.dataset.s) || 6;
+    pbSeriesGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    pbPackEl.value = (2.12 * pbSeries).toFixed(2);
+    updatePb();
+  });
+
+  pbPackEl.addEventListener('input', updatePb);
+
+  updatePb();
 </script>
