@@ -31,13 +31,20 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
           </button>
         </div>
 
-        <div class="seg-group" id="cat-filter" role="tablist" aria-label="分类筛选">
-          <button class="seg-btn active" data-cat="all" type="button">全部 ({TOPICS.length})</button>
-          {CATEGORIES.map((cat) => (
-            <button class="seg-btn" data-cat={cat.id} type="button">
-              {cat.name} ({getTopicsByCategory(cat.id).length})
+        <div class="filter-row">
+          <div class="seg-group" id="cat-filter" role="tablist" aria-label="分类筛选">
+            <button class="seg-btn active" data-cat="all" type="button">全部 ({TOPICS.length})</button>
+            {CATEGORIES.map((cat) => (
+              <button class="seg-btn" data-cat={cat.id} type="button">
+                {cat.name} ({getTopicsByCategory(cat.id).length})
+              </button>
+            ))}
+          </div>
+          <div class="tag-filter" id="tag-filter" role="group" aria-label="标签筛选">
+            <button class="tag-btn" data-tag="CircuitJS1" type="button" aria-pressed="false">
+              <span class="tag-hash">#</span>CircuitJS1 ({TOPICS.filter((t) => t.tags.includes('CircuitJS1')).length})
             </button>
-          ))}
+          </div>
         </div>
       </div>
     </div>
@@ -72,6 +79,7 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
                 target={topic.externalUrl ? '_blank' : undefined}
                 rel={topic.externalUrl ? 'noopener noreferrer' : undefined}
                 data-search={`${topic.title} ${topic.shortTitle} ${topic.summary} ${topic.tags.join(' ')}`.toLowerCase()}
+                data-tags={topic.tags.map((t) => t.toLowerCase()).join('|')}
               >
                 <div class="topic-card-top">
                   <span class="mono" style={`font-size: 0.78rem; color: ${cat.accent}; font-weight: 600;`}>
@@ -133,6 +141,53 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
     gap: 0.85rem;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .tag-filter {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .tag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    border: 1.5px dashed rgba(167, 139, 250, 0.45);
+    background: rgba(167, 139, 250, 0.06);
+    color: var(--accent-violet);
+    padding: 0.42rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tag-btn:hover {
+    background: rgba(167, 139, 250, 0.14);
+    border-color: rgba(167, 139, 250, 0.7);
+  }
+
+  .tag-btn.active {
+    border-style: solid;
+    border-color: var(--accent-violet);
+    background: rgba(167, 139, 250, 0.22);
+    box-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+  }
+
+  .tag-hash {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    opacity: 0.75;
   }
 
   .search-wrap {
@@ -237,10 +292,12 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
 <script>
   const searchInput = document.getElementById('topic-search') as HTMLInputElement | null;
   const filterGroup = document.getElementById('cat-filter');
+  const tagFilterGroup = document.getElementById('tag-filter');
   const sections = Array.from(document.querySelectorAll<HTMLElement>('.cat-section'));
   const emptyState = document.getElementById('empty-search');
 
   let activeCat = 'all';
+  let activeTag: string | null = null;
 
   function applyFilters() {
     const q = (searchInput?.value || '').trim().toLowerCase();
@@ -254,7 +311,9 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
       let secVisible = 0;
       cards.forEach((card) => {
         const hay = card.dataset.search || '';
-        const match = catMatch && (!q || hay.includes(q));
+        const tagList = (card.dataset.tags || '').toLowerCase().split('|');
+        const tagMatch = !activeTag || tagList.includes(activeTag.toLowerCase());
+        const match = catMatch && tagMatch && (!q || hay.includes(q));
         card.style.display = match ? 'flex' : 'none';
         if (match) {
           secVisible++;
@@ -262,7 +321,7 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
         }
       });
 
-      sec.style.display = catMatch && (secVisible > 0 || !q) ? 'block' : 'none';
+      sec.style.display = secVisible > 0 ? 'block' : 'none';
     });
 
     if (emptyState) {
@@ -302,6 +361,39 @@ import { CATEGORIES, TOPICS, getTopicsByCategory } from '../data/topics';
     activeCat = btn.dataset.cat || 'all';
     filterGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
+
+    // 点击“全部”时关闭标签筛选
+    if (activeCat === 'all' && activeTag) {
+      activeTag = null;
+      tagFilterGroup?.querySelectorAll('.tag-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+    }
+    applyFilters();
+  });
+
+  tagFilterGroup?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.tag-btn');
+    if (!btn) return;
+    const tag = btn.dataset.tag || '';
+    const turningOn = activeTag !== tag;
+
+    if (turningOn) {
+      activeTag = tag;
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      // 选中标签时取消 cat-filter 的“全部”
+      filterGroup?.querySelector('.seg-btn[data-cat="all"]')?.classList.remove('active');
+    } else {
+      activeTag = null;
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
+      // 取消标签时，若无分类选中则恢复“全部”
+      if (!filterGroup?.querySelector('.seg-btn.active')) {
+        filterGroup?.querySelector('.seg-btn[data-cat="all"]')?.classList.add('active');
+      }
+    }
     applyFilters();
   });
 </script>
