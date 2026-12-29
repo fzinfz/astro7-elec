@@ -52,6 +52,21 @@ const circuits = [
     current: '直流 ~9.4 mA',
     feature: '电气隔离，最安全，适合教学与实验',
   },
+  {
+    id: '06',
+    file: '06_ct_ac_current_detector.circuitjs.xml',
+    title: '06. 交流互感器串联 LED 检测 AC 火线电流 (1–10A)',
+    meta: 'CT1 = 1:250 · R_load = 44 Ω (5A) · D1 = 1N4007 · 半波平均 ~1.6–18 mA',
+    topology: '电流互感器隔离采样 + 反向并联二极管',
+    parts: 'CT1 = 1:250, R_load = 44 Ω (22–220 Ω 对应 10–1A), R_b = 10 kΩ, D1 = 1N4007',
+    current: '半波平均 ~1.6–18 mA (1–10A AC)',
+    feature: '非接触/磁隔离检测火线负载电流，1–10A 范围内直观点亮 LED；CT 二次侧严禁开路',
+    explain:
+      '<strong>CT 电流换算（10A → 18 mA）：</strong>匝比 N = 250，副边电流 I₂ = I₁ / N。' +
+      '当火线 I₁ = 10 A (RMS) 时，I₂ = 10 / 250 = 40 mA (RMS)，峰值 I_pk = √2 × 40 ≈ 56.6 mA；' +
+      'LED + 反并联二极管为半波导通，半波平均 I_avg = I_pk / π = 56.6 / π ≈ <strong>18 mA</strong>。' +
+      '1A 时 I₂ = 4 mA → I_avg ≈ 1.8 mA（弱发光）。R_load = 22–220 Ω 对应 10–1A；R_b = 10 kΩ 为泄放/采样电阻，CT 二次侧严禁开路。',
+  },
 ];
 
 const base = '/circuits/220v-led/';
@@ -82,6 +97,7 @@ const base = '/circuits/220v-led/';
             data-id={c.id}
             data-file={c.file}
             data-title={c.title}
+            data-explain={c.explain ?? ''}
           >
             <div class="sim-card-title">{c.title}</div>
             <div class="sim-card-meta">{c.meta}</div>
@@ -100,6 +116,8 @@ const base = '/circuits/220v-led/';
         <iframe id="sim-frame" title="CircuitJS1 Simulator" allow="fullscreen"></iframe>
       </div>
     </div>
+
+    <div id="circuit-explain" class="callout callout-emerald" style="margin-top: 1rem; display: none;"></div>
 
     <div class="callout" style="margin-top: 1rem;">
       <strong>使用说明：</strong>如手动调整页面有效宽度后，电路图不居中，重新点击左侧切换拓扑方案；仿真器由
@@ -203,7 +221,7 @@ const base = '/circuits/220v-led/';
   <!-- 方案对照表 -->
   <section class="panel">
     <div class="panel-header">
-      <h2 class="panel-title">五种方案参数对照</h2>
+      <h2 class="panel-title">六种方案参数对照</h2>
       <span class="badge badge-amber">拓扑速查</span>
     </div>
 
@@ -276,6 +294,7 @@ const base = '/circuits/220v-led/';
   const dlEl = document.getElementById('download-link') as HTMLAnchorElement;
   const extEl = document.getElementById('external-link') as HTMLAnchorElement;
   const cards = [...listEl.querySelectorAll<HTMLButtonElement>('.sim-card')];
+  const explainEl = document.getElementById('circuit-explain')!;
 
   function buildViewerUrl(relativeFile: string): string {
     const absUrl = new URL(base + relativeFile, window.location.href).href;
@@ -288,12 +307,21 @@ const base = '/circuits/220v-led/';
     const id = card.dataset.id ?? '';
     const file = card.dataset.file ?? '';
     const title = card.dataset.title ?? '';
+    const explain = card.dataset.explain ?? '';
 
     const viewerUrl = buildViewerUrl(file);
     titleEl.textContent = title;
     dlEl.href = base + file;
     extEl.href = viewerUrl;
     frameEl.src = viewerUrl;
+
+    if (explain) {
+      explainEl.innerHTML = explain;
+      explainEl.style.display = '';
+    } else {
+      explainEl.innerHTML = '';
+      explainEl.style.display = 'none';
+    }
 
     cards.forEach((btn, i) => btn.classList.toggle('active', i === index));
     history.replaceState(null, '', '#' + id);
