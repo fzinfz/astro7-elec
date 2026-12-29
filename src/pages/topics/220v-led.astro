@@ -62,10 +62,13 @@ const circuits = [
     current: '半波平均 ~1.6–18 mA (1–10A AC)',
     feature: '非接触/磁隔离检测火线负载电流，1–10A 范围内直观点亮 LED；CT 二次侧严禁开路',
     explain:
-      '<strong>CT 电流换算（10A → 18 mA）：</strong>匝比 N = 250，副边电流 I₂ = I₁ / N。' +
-      '当火线 I₁ = 10 A (RMS) 时，I₂ = 10 / 250 = 40 mA (RMS)，峰值 I_pk = √2 × 40 ≈ 56.6 mA；' +
-      'LED + 反并联二极管为半波导通，半波平均 I_avg = I_pk / π = 56.6 / π ≈ <strong>18 mA</strong>。' +
-      '1A 时 I₂ = 4 mA → I_avg ≈ 1.8 mA（弱发光）。R_load = 22–220 Ω 对应 10–1A；R_b = 10 kΩ 为泄放/采样电阻，CT 二次侧严禁开路。',
+      '<strong>CT 电流换算与工作原理（1–10A AC）：</strong><br/>' +
+      '1. <strong>匝比与半波平均电流：</strong>CT 匝比 N = 250，副边电流 I₂ = I₁ / N，峰值 I<sub>pk</sub> = √2 × I₂；LED 与 D1 反并联为半波导通，平均电流 I<sub>avg</sub> = I<sub>pk</sub> / π（扣除 R<sub>b</sub> 分流约 0.2 mA）：<br/>' +
+      '　• <strong>1 A</strong>（R<sub>load</sub> = 220 Ω）：I₂ = 4 mA RMS，I<sub>pk</sub> ≈ 5.7 mA → I<sub>avg</sub> ≈ <strong>1.6 mA</strong>（微亮起辉）<br/>' +
+      '　• <strong>5 A</strong>（R<sub>load</sub> = 44 Ω，默认）：I₂ = 20 mA RMS，I<sub>pk</sub> ≈ 28.3 mA → I<sub>avg</sub> ≈ <strong>8.8 mA</strong>（正常亮度）<br/>' +
+      '　• <strong>10 A</strong>（R<sub>load</sub> = 22 Ω）：I₂ = 40 mA RMS，I<sub>pk</sub> ≈ 56.6 mA → I<sub>avg</sub> ≈ <strong>17.8 mA</strong>（高亮度）<br/>' +
+      '2. <strong>为什么 R<sub>b</sub> = 10 kΩ 并联而非串联：</strong>CT 二次侧近似<strong>电流源</strong>，串联电阻不能限流只会抬高端电压；并联 R<sub>b</sub> 仅分流约 0.2 mA（2V / 10kΩ），且在电流过小 LED 未导通或 LED 开路时提供泄放闭合回路。<br/>' +
+      '3. <strong>反向保护与安全：</strong>D1（1N4007）在负半周导通，将 LED 反向电压钳位在 ~0.7 V；实操中 <strong>CT 二次侧严禁开路</strong>，避免产生高压击穿。',
   },
 ];
 
