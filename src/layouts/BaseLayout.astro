@@ -24,8 +24,15 @@ const {
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | 电子维修实验室</title>
+    <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-W268SQXX"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
   </head>
   <body>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W268SQXX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <header class="site-header">
       <div class="header-inner">
         <a href="/" class="brand">
