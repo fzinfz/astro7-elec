@@ -112,7 +112,7 @@ export const TOPICS: Topic[] = [
     shortTitle: 'MOS vs IGBT',
     categoryId: 'devices',
     summary: '从内部结构、导通压降、开关损耗与拖尾电流出发，交互对比不同电压/频率工况下的效率与万用表检测方法。',
-    tags: ['Rds(on)', 'Vce(sat)', '拖尾电流', '选型'],
+    tags: ['Rds(on)', 'Vce(sat)', '拖尾电流', '选型','CircuitJS1'],
     interactiveType: '工况对比仿真',
     difficulty: '进阶',
     order: 21,

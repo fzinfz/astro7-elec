@@ -1,8 +1,251 @@
 ---
 import TopicLayout from '../../layouts/TopicLayout.astro';
+
+const circuits = [
+  {
+    id: 'nmos',
+    file: '01_nmos_low_side_switch.circuitjs.xml',
+    title: '01. NMOS 低边开关（SW1 每 3s 自动通断）',
+    meta: '5V DC · 脉冲源 166.7 mHz 驱动 SW1 · Rpd = 10 kΩ · Rg = 100 Ω · Rled = 220 Ω',
+    explain:
+      '<strong>NMOS 低边开关工作原理（5V DC）：</strong><br/>' +
+      '1. <strong>SW1 断开（LED 灭）：</strong>下拉电阻 <code>Rpd = 10 kΩ</code> 将栅极 G 拉到 GND，<code>V<sub>GS</sub> = 0 V &lt; V<sub>th</sub> (1.5 V)</code>，NMOS 截止，LED 熄灭。<br/>' +
+      '2. <strong>SW1 闭合（LED 亮）：</strong>栅极被接至 <code>+5 V</code>，<code>V<sub>GS</sub> = +5 V</code>，NMOS 导通，电流经 <code>Rled (220 Ω) → LED → D → S → GND</code> 形成回路（约 13 mA）。<br/>' +
+      '3. <strong>脉冲源如何驱动 SW1：</strong>SW1 是电压控制模拟开关（控制端 ≥ 2.5 V 闭合、&lt; 2.5 V 断开），控制端由脉冲源（Pulse，0 ↔ 5 V、占空比 50%）驱动：输出 5 V 时 SW1 闭合（LED 亮），输出 0 V 时 SW1 断开（LED 灭），无需手动按键即每 3 s 自动通断一次。<br/>' +
+      '4. <strong>为什么显示 166.7 mHz：</strong>每 3 s 通/断各一次，即高电平 3 s + 低电平 3 s，周期 <code>T = 6 s</code>，<code>f = 1/T = 1/6 Hz ≈ 0.1667 Hz</code>。CircuitJS 把低于 1 Hz 的频率用 mHz（毫赫，10⁻³ Hz）显示，故 <code>0.1667 Hz × 1000 = 166.7 mHz</code>。',
+  },
+  {
+    id: 'pmos',
+    file: '02_pmos_high_side_switch.circuitjs.xml',
+    title: '02. PMOS 高边开关（SW1 每 3s 自动通断）',
+    meta: '5V DC · 脉冲源 166.7 mHz 驱动 SW1 · Rpu = 10 kΩ · Rg = 100 Ω · Rled = 220 Ω',
+    explain:
+      '<strong>PMOS 高边开关工作原理（5V DC）：</strong><br/>' +
+      '1. <strong>SW1 断开（LED 灭）：</strong>上拉电阻 <code>Rpu = 10 kΩ</code> 将栅极 G 拉到 <code>+5 V</code>（与源极 S 同电位），<code>V<sub>GS</sub> = 0 V</code>，PMOS 截止，LED 熄灭。<br/>' +
+      '2. <strong>SW1 闭合（LED 亮）：</strong>栅极被拉低到 GND，<code>V<sub>GS</sub> = 0 − 5 = −5 V</code>，PMOS 导通，电流经 <code>+5V → S → D → Rled (220 Ω) → LED → GND</code>（约 13 mA）。<br/>' +
+      '3. <strong>脉冲源如何驱动 SW1：</strong>SW1 是电压控制模拟开关（控制端 ≥ 2.5 V 闭合、&lt; 2.5 V 断开），控制端由脉冲源（Pulse，0 ↔ 5 V、占空比 50%）驱动：输出 5 V 时 SW1 闭合（LED 亮），输出 0 V 时 SW1 断开（LED 灭），无需手动按键即每 3 s 自动通断一次。<br/>' +
+      '4. <strong>为什么显示 166.7 mHz：</strong>每 3 s 通/断各一次，即高电平 3 s + 低电平 3 s，周期 <code>T = 6 s</code>，<code>f = 1/T = 1/6 Hz ≈ 0.1667 Hz</code>。CircuitJS 把低于 1 Hz 的频率用 mHz（毫赫，10⁻³ Hz）显示，故 <code>0.1667 Hz × 1000 = 166.7 mHz</code>。',
+  },
+];
+
+const base = '/circuits/mos-vs-igbt/';
 ---
 
 <TopicLayout slug="mos-vs-igbt">
+  <!-- 增强/耗尽 × NMOS/PMOS 四象限对比表 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">增强型 / 耗尽型 · NMOS / PMOS 四类对比（符号含 G/D/S 标注与体二极管）</h2>
+      <span class="badge badge-cyan">器件基础</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th>增强型 NMOS<br /><span style="font-weight: 400; font-size: 0.74rem;">E-NMOS · 常关</span></th>
+            <th>耗尽型 NMOS<br /><span style="font-weight: 400; font-size: 0.74rem;">D-NMOS · 常开</span></th>
+            <th>增强型 PMOS<br /><span style="font-weight: 400; font-size: 0.74rem;">E-PMOS · 常关</span></th>
+            <th>耗尽型 PMOS<br /><span style="font-weight: 400; font-size: 0.74rem;">D-PMOS · 常开</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>符号</strong><br /><span style="font-size: 0.74rem; color: var(--text-muted);">G/D/S 标注 + 体二极管</span></td>
+            <td>
+              <svg viewBox="0 0 144 174" style="width: 112px; height: auto; display: block; margin: 0 auto;" role="img" aria-label="增强型 NMOS 符号">
+                <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Gate lead & insulated plate -->
+                  <path d="M20 85 H46 M46 50 V120" />
+                  <!-- Enhancement channel: 3 dashed segments (D / Body / S) -->
+                  <path d="M58 44 V64 M58 75 V95 M58 106 V126" />
+                  <!-- Drain stub & lead -->
+                  <path d="M58 54 H84 V24" />
+                  <!-- Body tied internally to Source -->
+                  <path d="M68 85 H84 V116" />
+                  <!-- Source stub & lead -->
+                  <path d="M58 116 H84 V146" />
+                  <!-- Body diode branch (S -> D, anode at S, cathode at D) -->
+                  <path d="M84 34 H114 V75 M114 95 V136 H84" />
+                  <path d="M105 75 H123" />
+                </g>
+                <!-- Substrate arrow (pointing IN toward channel = N-channel) -->
+                <polygon points="60,85 71,79 71,91" fill="currentColor" />
+                <!-- Body diode triangle (pointing UP = S -> D) -->
+                <polygon points="114,75 105,95 123,95" fill="currentColor" />
+                <!-- Junction dots -->
+                <circle cx="84" cy="34" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="116" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="136" r="2.6" fill="currentColor" />
+                <g fill="currentColor" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="10" y="90">G</text>
+                  <text x="84" y="16">D</text>
+                  <text x="84" y="164">S</text>
+                </g>
+              </svg>
+            </td>
+            <td>
+              <svg viewBox="0 0 144 174" style="width: 112px; height: auto; display: block; margin: 0 auto;" role="img" aria-label="耗尽型 NMOS 符号">
+                <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Gate lead & insulated plate -->
+                  <path d="M20 85 H46 M46 50 V120" />
+                  <!-- Depletion channel: continuous solid bar -->
+                  <path d="M58 44 V126" />
+                  <!-- Drain stub & lead -->
+                  <path d="M58 54 H84 V24" />
+                  <!-- Body tied internally to Source -->
+                  <path d="M68 85 H84 V116" />
+                  <!-- Source stub & lead -->
+                  <path d="M58 116 H84 V146" />
+                  <!-- Body diode branch (S -> D, anode at S, cathode at D) -->
+                  <path d="M84 34 H114 V75 M114 95 V136 H84" />
+                  <path d="M105 75 H123" />
+                </g>
+                <!-- Substrate arrow (pointing IN toward channel = N-channel) -->
+                <polygon points="60,85 71,79 71,91" fill="currentColor" />
+                <!-- Body diode triangle (pointing UP = S -> D) -->
+                <polygon points="114,75 105,95 123,95" fill="currentColor" />
+                <!-- Junction dots -->
+                <circle cx="84" cy="34" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="116" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="136" r="2.6" fill="currentColor" />
+                <g fill="currentColor" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="10" y="90">G</text>
+                  <text x="84" y="16">D</text>
+                  <text x="84" y="164">S</text>
+                </g>
+              </svg>
+            </td>
+            <td>
+              <svg viewBox="0 0 144 174" style="width: 112px; height: auto; display: block; margin: 0 auto;" role="img" aria-label="增强型 PMOS 符号">
+                <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Gate lead & insulated plate -->
+                  <path d="M20 85 H46 M46 50 V120" />
+                  <!-- Enhancement channel: 3 dashed segments (D / Body / S) -->
+                  <path d="M58 44 V64 M58 75 V95 M58 106 V126" />
+                  <!-- Drain stub & lead -->
+                  <path d="M58 54 H84 V24" />
+                  <!-- Body tied internally to Source -->
+                  <path d="M58 85 H73 M81 85 H84 V116" />
+                  <!-- Source stub & lead -->
+                  <path d="M58 116 H84 V146" />
+                  <!-- Body diode branch (D -> S, anode at D, cathode at S) -->
+                  <path d="M84 34 H114 V75 M114 95 V136 H84" />
+                  <path d="M105 95 H123" />
+                </g>
+                <!-- Substrate arrow (pointing OUT away from channel = P-channel) -->
+                <polygon points="82,85 71,79 71,91" fill="currentColor" />
+                <!-- Body diode triangle (pointing DOWN = D -> S) -->
+                <polygon points="114,95 105,75 123,75" fill="currentColor" />
+                <!-- Junction dots -->
+                <circle cx="84" cy="34" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="116" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="136" r="2.6" fill="currentColor" />
+                <g fill="currentColor" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="10" y="90">G</text>
+                  <text x="84" y="16">D</text>
+                  <text x="84" y="164">S</text>
+                </g>
+              </svg>
+            </td>
+            <td>
+              <svg viewBox="0 0 144 174" style="width: 112px; height: auto; display: block; margin: 0 auto;" role="img" aria-label="耗尽型 PMOS 符号">
+                <g stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Gate lead & insulated plate -->
+                  <path d="M20 85 H46 M46 50 V120" />
+                  <!-- Depletion channel: continuous solid bar -->
+                  <path d="M58 44 V126" />
+                  <!-- Drain stub & lead -->
+                  <path d="M58 54 H84 V24" />
+                  <!-- Body tied internally to Source -->
+                  <path d="M58 85 H73 M81 85 H84 V116" />
+                  <!-- Source stub & lead -->
+                  <path d="M58 116 H84 V146" />
+                  <!-- Body diode branch (D -> S, anode at D, cathode at S) -->
+                  <path d="M84 34 H114 V75 M114 95 V136 H84" />
+                  <path d="M105 95 H123" />
+                </g>
+                <!-- Substrate arrow (pointing OUT away from channel = P-channel) -->
+                <polygon points="82,85 71,79 71,91" fill="currentColor" />
+                <!-- Body diode triangle (pointing DOWN = D -> S) -->
+                <polygon points="114,95 105,75 123,75" fill="currentColor" />
+                <!-- Junction dots -->
+                <circle cx="84" cy="34" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="116" r="2.6" fill="currentColor" />
+                <circle cx="84" cy="136" r="2.6" fill="currentColor" />
+                <g fill="currentColor" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="10" y="90">G</text>
+                  <text x="84" y="16">D</text>
+                  <text x="84" y="164">S</text>
+                </g>
+              </svg>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>符号画法</strong></td>
+            <td>沟道三段<strong>虚线</strong>（无自建沟道）；衬底箭头<strong>指向</strong>沟道</td>
+            <td>沟道<strong>实线</strong>（自建沟道）；衬底箭头<strong>指向</strong>沟道</td>
+            <td>沟道三段<strong>虚线</strong>（无自建沟道）；衬底箭头<strong>背离</strong>沟道</td>
+            <td>沟道<strong>实线</strong>（自建沟道）；衬底箭头<strong>背离</strong>沟道</td>
+          </tr>
+          <tr>
+            <td><strong>沟道 / 衬底</strong></td>
+            <td class="mono">N 沟道 · P 衬底</td>
+            <td class="mono">N 沟道 · P 衬底</td>
+            <td class="mono">P 沟道 · N 衬底</td>
+            <td class="mono">P 沟道 · N 衬底</td>
+          </tr>
+          <tr>
+            <td><strong>开启电压 V<sub>GS(th)</sub></strong></td>
+            <td>&gt; 0（典型 +1 ~ +4 V）</td>
+            <td>&lt; 0（典型 −0.5 ~ −4 V）</td>
+            <td>&lt; 0（典型 −1 ~ −4 V）</td>
+            <td>&gt; 0（典型 +0.5 ~ +4 V）</td>
+          </tr>
+          <tr>
+            <td><strong>导通条件</strong></td>
+            <td>V<sub>GS</sub> &gt; V<sub>th</sub>（加正压开启）</td>
+            <td>V<sub>GS</sub> &gt; V<sub>th</sub>（0 V 已导通，负压关断）</td>
+            <td>V<sub>GS</sub> &lt; V<sub>th</sub>（加负压开启）</td>
+            <td>V<sub>GS</sub> &lt; V<sub>th</sub>（0 V 已导通，正压关断）</td>
+          </tr>
+          <tr>
+            <td><strong>零偏置状态</strong></td>
+            <td>常关（V<sub>GS</sub> = 0 截止）</td>
+            <td>常开（V<sub>GS</sub> = 0 导通）</td>
+            <td>常关（V<sub>GS</sub> = 0 截止）</td>
+            <td>常开（V<sub>GS</sub> = 0 导通）</td>
+          </tr>
+          <tr>
+            <td><strong>体二极管方向</strong></td>
+            <td>S → D（阳极接 S，阴极接 D）</td>
+            <td>S → D（阳极接 S，阴极接 D）</td>
+            <td>D → S（阳极接 D，阴极接 S）</td>
+            <td>D → S（阳极接 D，阴极接 S）</td>
+          </tr>
+          <tr>
+            <td><strong>典型应用</strong></td>
+            <td>开关电源、逆变、驱动级（<strong>最常用</strong>）</td>
+            <td>恒流源、耗尽型负载、AGC</td>
+            <td>高边开关、电源防反接、电平转换</td>
+            <td>特殊恒流 / 负压电路（很少见）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>读图要点：</strong>
+      <ul style="margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.88rem;">
+        <li><strong>增强 vs 耗尽：</strong>沟道画成三段<strong>虚线</strong> = 增强型（零偏置无沟道，常关）；画成<strong>实线</strong> = 耗尽型（零偏置已有沟道，常开）。</li>
+        <li><strong>箭头方向：</strong>衬底箭头<strong>指向沟道 = N 沟道</strong>，<strong>背离沟道 = P 沟道</strong>（即衬底 PN 结的正向导通方向）。</li>
+        <li><strong>体二极管：</strong>由衬底与漏极的 PN 结寄生而成，四类都有：N 沟道 S → D 导通，P 沟道 D → S 导通；桥式、感性负载电路中必须计入。上方 CircuitJS 仿真中的 NMOS / PMOS 均为增强型，符号中已画出该体二极管。</li>
+        <li><strong>G / D / S 引脚含义：</strong><strong>G（Gate，栅极）</strong>为控制端，与沟道间有绝缘氧化层，仅靠电压电场控制通断（几乎不耗静态电流）；<strong>S（Source，源极）</strong>是多数载流子的“来源端”，内部通常与衬底（Body）相连，作为栅源控制电压 <code>V<sub>GS</sub></code> 的参考电位（NMOS 低边开关通常接 GND，PMOS 高边开关通常接 V<sub>CC</sub>）；<strong>D（Drain，漏极）</strong>是载流子的“流出/汇聚端”，用来接负载（注意：NMOS 导通时常规电流方向为 <code>D → S</code>，电子流向为 <code>S → D</code>；PMOS 导通时常规电流方向为 <code>S → D</code>）。</li>
+      </ul>
+    </div>
+  </section>
+
   <!-- 交互式工况对比与选型模拟器 -->
   <section class="panel">
     <div class="panel-header">
@@ -45,6 +288,51 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
 
     <div class="callout" style="margin-top: 1rem;" id="sim-advice">
       调节上方电压、电流与频率滑块，观察两者的导通压降与开关频率边界变化。
+    </div>
+  </section>
+
+  <!-- CircuitJS1 NMOS / PMOS 开关仿真 -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">CircuitJS1 仿真：NMOS / PMOS 按键控制 LED</h2>
+      <span class="badge badge-cyan">5V DC 输入</span>
+    </div>
+
+    <div class="sim-layout">
+      <aside class="sim-sidebar" id="circuit-list" aria-label="电路方案列表">
+        {circuits.map((c, idx) => (
+          <button
+            type="button"
+            class={`sim-card ${idx === 0 ? 'active' : ''}`}
+            data-id={c.id}
+            data-file={c.file}
+            data-title={c.title}
+            data-explain={c.explain ?? ''}
+          >
+            <div class="sim-card-title">{c.title}</div>
+            <div class="sim-card-meta">{c.meta}</div>
+          </button>
+        ))}
+      </aside>
+
+      <div class="sim-viewer">
+        <div class="sim-toolbar">
+          <span id="current-title" class="sim-current">{circuits[0].title}</span>
+          <div class="sim-actions">
+            <a id="download-link" class="btn" href={`${base}${circuits[0].file}`} download>下载 .xml</a>
+            <a id="external-link" class="btn btn-primary" href="#" target="_blank" rel="noopener">在 Falstad 中打开 ↗</a>
+          </div>
+        </div>
+        <iframe id="sim-frame" title="CircuitJS1 Simulator" allow="fullscreen"></iframe>
+      </div>
+    </div>
+
+    <div id="circuit-explain" class="callout callout-emerald" style="margin-top: 1rem; display: none;"></div>
+
+    <div class="callout" style="margin-top: 1rem;">
+      <strong>使用说明：</strong>仿真图中 <code>SW1</code> 由 166.7 mHz 脉冲源每 3 s 自动通断一次，LED 随之亮/灭，无需手动操作；也可点击脉冲源修改频率或占空比改变切换节奏。如手动调整页面宽度后电路图不居中，重新点击左侧卡片切换即可。仿真器由
+      <a href="https://www.falstad.com/circuit/" target="_blank" rel="noopener" style="color: var(--accent-cyan); text-decoration: underline;">Falstad CircuitJS1</a>
+      在线加载；也可下载 <code>.circuitjs.xml</code> 后用离线版 CircuitJS1 打开（菜单 <code>File → Open File</code>）。
     </div>
   </section>
 
@@ -183,4 +471,168 @@ import TopicLayout from '../../layouts/TopicLayout.astro';
 
   [vEl, iEl, fEl].forEach((el) => el.addEventListener('input', updateSim));
   updateSim();
+
+  // ---- CircuitJS1 仿真切换 ----
+  const base = '/circuits/mos-vs-igbt/';
+  const listEl = document.getElementById('circuit-list')!;
+  const frameEl = document.getElementById('sim-frame') as HTMLIFrameElement;
+  const titleEl = document.getElementById('current-title')!;
+  const dlEl = document.getElementById('download-link') as HTMLAnchorElement;
+  const extEl = document.getElementById('external-link') as HTMLAnchorElement;
+  const cards = [...listEl.querySelectorAll<HTMLButtonElement>('.sim-card')];
+  const explainEl = document.getElementById('circuit-explain')!;
+
+  function buildViewerUrl(relativeFile: string): string {
+    const absUrl = new URL(base + relativeFile, window.location.href).href;
+    return 'https://www.falstad.com/circuit/circuitjs.html?whiteBackground=false&startCircuitLink=' + encodeURIComponent(absUrl);
+  }
+
+  function selectCircuit(index: number): void {
+    const card = cards[index];
+    if (!card) return;
+    const id = card.dataset.id ?? '';
+    const file = card.dataset.file ?? '';
+    const title = card.dataset.title ?? '';
+    const explain = card.dataset.explain ?? '';
+
+    const viewerUrl = buildViewerUrl(file);
+    titleEl.textContent = title;
+    dlEl.href = base + file;
+    extEl.href = viewerUrl;
+    frameEl.src = viewerUrl;
+
+    if (explain) {
+      explainEl.innerHTML = explain;
+      explainEl.style.display = '';
+    } else {
+      explainEl.innerHTML = '';
+      explainEl.style.display = 'none';
+    }
+
+    cards.forEach((btn, i) => btn.classList.toggle('active', i === index));
+    history.replaceState(null, '', '#' + id);
+  }
+
+  cards.forEach((btn, index) => {
+    btn.addEventListener('click', () => selectCircuit(index));
+  });
+
+  const initialHash = window.location.hash.replace('#', '');
+  const initialIndex = Math.max(0, cards.findIndex((c) => c.dataset.id === initialHash));
+  selectCircuit(initialIndex);
 </script>
+
+<style>
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  @media (max-width: 860px) {
+    .sim-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sim-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .sim-card {
+    text-align: left;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+
+  .sim-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+  }
+
+  .sim-card.active {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  .sim-card-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .sim-card-meta {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .sim-viewer {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: #ffffff;
+    min-height: 620px;
+    color: #1a2333;
+  }
+
+  .sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding: 0.65rem 0.9rem;
+    background: #f1f5f9;
+    border-bottom: 1px solid #d3dae6;
+    font-size: 0.84rem;
+  }
+
+  .sim-current {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  .sim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sim-actions .btn {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .sim-actions .btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .sim-actions .btn-primary {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #0369a1;
+  }
+
+  .sim-viewer iframe {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    min-height: 560px;
+    background: #ffffff;
+  }
+</style>
